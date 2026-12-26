@@ -1,5 +1,5 @@
 {
-  "description": "Bundled baseline of known Layer-1 ClientAppSettings.json allowlisted Roblox FastFlags (post-2025-09-30 allowlist). Non-allowlisted flags apply through Muttstrap's Layer-2 Live Memory engine.",
+  "description": "Bundled baseline of known Layer-1 ClientAppSettings.json allowlisted Roblox FastFlags (post-2025-09-30 allowlist). Non-allowlisted flags apply through Shacostrap's Layer-2 Live Memory engine.",
   "flags": [
     "DFFlagDebugRenderForceTechnologyVoxel",
     "DFFlagDisableDPIScale",

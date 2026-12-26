@@ -316,7 +316,7 @@ mod tests {
 
     #[test]
     fn channel_lock_write_and_read_back_hkcu() {
-        let subkey = format!(r"Software\MuttstrapTest\Channel_{}", std::process::id());
+        let subkey = format!(r"Software\ShacostrapTest\Channel_{}", std::process::id());
         let _ = delete_hkcu_tree(&subkey);
 
         // Write a non-empty value, verify read-back, then blank it to "" (LIVE lock) and verify.
@@ -339,7 +339,7 @@ mod tests {
 
     #[test]
     fn normal_directory_is_not_reparse_point() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-reparse-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-reparse-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         assert!(!is_reparse_point(&dir));

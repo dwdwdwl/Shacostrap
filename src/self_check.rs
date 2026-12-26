@@ -1,4 +1,4 @@
-//! Deterministic offline self-check (`muttstrap.exe --self-check`).
+//! Deterministic offline self-check (`Shacostrap.exe --self-check`).
 //! Exercises all 14 core v1.0 subsystems using temporary directories and in-memory mocks only:
 //! zero network calls, zero real `SendInput`, zero HKLM/HKCU registry mutations.
 use crate::accounts::{self, AccountStore, StoredAccount};
@@ -36,7 +36,7 @@ impl TempDir {
     fn new(tag: &str) -> Result<Self, String> {
         static COUNTER: AtomicUsize = AtomicUsize::new(1);
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!("muttstrap-selfcheck-{tag}-{}-{n}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("Shacostrap-selfcheck-{tag}-{}-{n}", std::process::id()));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).map_err(|e| format!("create temp dir {}: {e}", path.display()))?;
         Ok(Self { path })
@@ -198,9 +198,9 @@ fn check_global_xml() -> Result<(), String> {
     {
         return Err("XML edits or untouched sibling nodes did not match".into());
     }
-    let bak = PathBuf::from(format!("{}.muttstrap.bak", xml_path.display()));
+    let bak = PathBuf::from(format!("{}.Shacostrap.bak", xml_path.display()));
     if !bak.is_file() {
-        return Err("one-time .muttstrap.bak backup was not created".into());
+        return Err("one-time .Shacostrap.bak backup was not created".into());
     }
     if !fs::metadata(&xml_path).map_err(|e| e.to_string())?.permissions().readonly() {
         return Err("read-only attribute was not applied".into());
@@ -675,7 +675,7 @@ fn check_importer_selective() -> Result<(), String> {
     let tmp = TempDir::new("importer")?;
     let local = tmp.path().join("Local");
     let roaming = tmp.path().join("Roaming");
-    let dest = tmp.path().join("MuttstrapDest");
+    let dest = tmp.path().join("ShacostrapDest");
 
     let bs = local.join("Bloxstrap");
     let bs_cs = bs.join("Modifications").join("ClientSettings");
@@ -718,7 +718,7 @@ fn check_importer_selective() -> Result<(), String> {
 
 fn check_crash_rules() -> Result<(), String> {
     let our_session = AppLogSession {
-        name: "muttstrap.log".into(),
+        name: "Shacostrap.log".into(),
         is_background_updater: false,
         text: "[Launch] Closed 1 running Roblox process(es).".into(),
     };
@@ -747,7 +747,7 @@ WSAEACCES".to_owned();
 }
 
 fn check_log_scrubber() -> Result<(), String> {
-    let raw = r#"Loaded C:\Users\Alice\AppData\Local\Muttstrap and JSON C:\\Users\\Alice\\file for user Alice"#;
+    let raw = r#"Loaded C:\Users\Alice\AppData\Local\Shacostrap and JSON C:\\Users\\Alice\\file for user Alice"#;
     let scrubbed = scrubber::scrub_with(raw, Some(r"C:\Users\Alice"), Some("Alice"));
     if scrubbed.contains("Alice") || !scrubbed.contains(scrubber::PROFILE_PLACEHOLDER) || !scrubbed.contains(scrubber::USERNAME_PLACEHOLDER) {
         return Err(format!("profile/username scrub failed: {scrubbed}"));

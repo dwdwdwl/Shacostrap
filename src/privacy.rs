@@ -1,5 +1,5 @@
 //! Privacy Mode: truncates `RobloxCookies.dat` under `%LOCALAPPDATA%\Roblox\LocalStorage`
-//! and `Muttstrap\{version,ParkedVersions}` to 0 bytes before launch when `enablePrivacyMode` is true.
+//! and `Shacostrap\{version,ParkedVersions}` to 0 bytes before launch when `enablePrivacyMode` is true.
 //! Does NOT spoof MAC/HWID/MachineGuid and does NOT touch browser SQLite cookie databases.
 
 use crate::log;
@@ -114,12 +114,12 @@ mod tests {
 
     #[test]
     fn truncates_only_roblox_cookies_dat_across_all_roots() {
-        let base = std::env::temp_dir().join(format!("muttstrap-privacy-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("Shacostrap-privacy-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
 
         let local = base.join("Local");
-        let versions = local.join("Muttstrap").join("version");
-        let parked = local.join("Muttstrap").join("ParkedVersions");
+        let versions = local.join("Shacostrap").join("version");
+        let parked = local.join("Shacostrap").join("ParkedVersions");
 
         let default_ls = local.join("Roblox").join("LocalStorage");
         let ver_ls = versions.join("version-abc123").join("LocalStorage");

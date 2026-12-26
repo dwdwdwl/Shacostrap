@@ -7,14 +7,14 @@ import { LightButton, DarkButton } from "controls.slint";
 import { SettingsBridge } from "pages/settings.slint";
 
 export global FfmConflictState {
-    // 0 = closed, 1 = FFM is primary injector, 2 = Muttstrap is primary injector & FFM is running
+    // 0 = closed, 1 = FFM is primary injector, 2 = Shacostrap is primary injector & FFM is running
     in-out property <int> mode <=> SettingsBridge.ffm-conflict-mode;
     in-out property <string> context <=> SettingsBridge.ffm-conflict-context;
     in-out property <string> status <=> SettingsBridge.ffm-conflict-status;
     in-out property <bool> busy <=> SettingsBridge.ffm-conflict-busy;
     callback dismiss();
     callback close-ffm();
-    callback switch-to-muttstrap();
+    callback switch-to-Shacostrap();
     callback keep-ffm-primary();
     callback ignore-session();
 }
@@ -105,8 +105,8 @@ export component FfmConflictDialog inherits Rectangle {
 
             Text {
                 text: FfmConflictState.mode == 1
-                    ? "FFM is your main FastFlag injector — please edit or clear FastFlags inside FFM. Muttstrap currently skips writing ClientAppSettings.json and yields Live Memory to FFM."
-                    : "FFM is running in the background while Muttstrap is set as your primary FastFlag injector. FFM may overwrite Muttstrap's ClientAppSettings.json or live memory flags.";
+                    ? "FFM is your main FastFlag injector — please edit or clear FastFlags inside FFM. Shacostrap currently skips writing ClientAppSettings.json and yields Live Memory to FFM."
+                    : "FFM is running in the background while Shacostrap is set as your primary FastFlag injector. FFM may overwrite Shacostrap's ClientAppSettings.json or live memory flags.";
                 color: Theme.text-soft;
                 font-size: 12px;
                 wrap: word-wrap;
@@ -134,10 +134,10 @@ export component FfmConflictDialog inherits Rectangle {
                 spacing: 8px;
                 alignment: end;
                 DarkButton {
-                    text: "Switch primary to Muttstrap";
+                    text: "Switch primary to Shacostrap";
                     clicked => {
-                        SettingsBridge.ffm-conflict-switch-muttstrap();
-                        FfmConflictState.switch-to-muttstrap();
+                        SettingsBridge.ffm-conflict-switch-Shacostrap();
+                        FfmConflictState.switch-to-Shacostrap();
                     }
                 }
                 LightButton {

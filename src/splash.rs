@@ -90,7 +90,7 @@ pub fn schedule_center_on_primary(weak: slint::Weak<crate::AppWindow>) {
 /// Supported splash theme styles exposed on Appearance settings ("Custom" uses the user's colours).
 pub const SPLASH_STYLES: [&str; 5] = ["Fluent Dark", "Fluent Light", "Classic", "Minimal", "Custom"];
 /// Picture next to the splash title.
-pub const ICON_CHOICES: [&str; 4] = ["Muttstrap", "Emblem", "None", "Custom"];
+pub const ICON_CHOICES: [&str; 4] = ["Shacostrap", "Emblem", "None", "Custom"];
 
 pub const TITLE_KEY: &str = "splashTitle";
 pub const ICON_KEY: &str = "splashIcon";
@@ -99,7 +99,7 @@ pub const SURFACE_KEY: &str = "splashCustomSurface";
 pub const TEXT_KEY: &str = "splashCustomText";
 pub const ACCENT_KEY: &str = "splashCustomAccent";
 pub const SQUARE_KEY: &str = "splashCustomSquare";
-pub const DEFAULT_TITLE: &str = "Muttstrap";
+pub const DEFAULT_TITLE: &str = "Shacostrap";
 pub const DEFAULT_SURFACE: &str = "#1e1f26";
 pub const DEFAULT_TEXT: &str = "#f2f2f5";
 pub const DEFAULT_ACCENT: &str = "#ff2d95";
@@ -112,7 +112,7 @@ pub fn normalize_title(raw: &str) -> String {
     if t.trim().is_empty() { DEFAULT_TITLE.to_owned() } else { t.trim_end().to_owned() }
 }
 
-/// One of [`ICON_CHOICES`], "Muttstrap" for anything else.
+/// One of [`ICON_CHOICES`], "Shacostrap" for anything else.
 pub fn normalize_icon(raw: &str) -> &'static str {
     ICON_CHOICES.iter().find(|c| c.eq_ignore_ascii_case(raw.trim())).copied().unwrap_or(ICON_CHOICES[0])
 }
@@ -171,11 +171,11 @@ pub fn load_icon(path: &str) -> Option<slint::Image> {
 fn apply_look(splash: &SplashWindow, store: &Settings, style: &'static str) {
     splash.set_style_name(style.into());
     splash.set_heading(normalize_title(&store.get_str(TITLE_KEY, DEFAULT_TITLE)).into());
-    let mut icon = normalize_icon(&store.get_str(ICON_KEY, "Muttstrap"));
+    let mut icon = normalize_icon(&store.get_str(ICON_KEY, "Shacostrap"));
     if icon == "Custom" {
         match load_icon(&store.get_str(ICON_PATH_KEY, "")) {
             Some(img) => splash.set_custom_icon(img),
-            None => icon = "Muttstrap",
+            None => icon = "Shacostrap",
         }
     }
     splash.set_icon_choice(icon.into());
@@ -282,7 +282,7 @@ fn run_with_splash(store: &Arc<Settings>, subtitle: String, can_cancel: bool, jo
         return match job(&AtomicBool::new(false), &|p| eprintln!("{}", p.message)) {
             Ok(_) => 0,
             Err(e) => {
-                win::show_error("Muttstrap", &e);
+                win::show_error("Shacostrap", &e);
                 1
             }
         };
@@ -394,7 +394,7 @@ fn run_with_splash(store: &Arc<Settings>, subtitle: String, can_cancel: bool, jo
         Err(e) => {
             eprintln!("{e}");
             if !cancel.load(Ordering::SeqCst) {
-                win::show_error("Muttstrap", &e);
+                win::show_error("Shacostrap", &e);
             }
             1
         }
@@ -417,11 +417,11 @@ mod tests {
 
     #[test]
     fn splash_customisation_values_are_validated() {
-        assert_eq!(normalize_title("   "), "Muttstrap");
+        assert_eq!(normalize_title("   "), "Shacostrap");
         assert_eq!(normalize_title("  My Launcher  "), "My Launcher");
         assert_eq!(normalize_title(&"x".repeat(80)).chars().count(), 40);
         assert_eq!(normalize_icon("emblem"), "Emblem");
-        assert_eq!(normalize_icon("whatever"), "Muttstrap");
+        assert_eq!(normalize_icon("whatever"), "Shacostrap");
         assert_eq!(parse_hex_color("#FF2d95"), Some((255, 45, 149)));
         assert_eq!(parse_hex_color("12345"), None);
         assert_eq!(parse_hex_color("#gg0000"), None);

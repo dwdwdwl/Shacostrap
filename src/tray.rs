@@ -1,6 +1,6 @@
 //! High-level Windows 10 / 11 System Tray & native Toast notification coordinator.
 //! Tracks the active Roblox game session, respects Stream Mode privacy masking, and dispatches
-//! tray actions (`Open Muttstrap`, `Copy Server Link`, `Rejoin`, `Launch Roblox`, `Close Roblox`, `Quit`).
+//! tray actions (`Open Shacostrap`, `Copy Server Link`, `Rejoin`, `Launch Roblox`, `Close Roblox`, `Quit`).
 use crate::discord_rpc::ServerKind;
 use crate::settings::Settings;
 use crate::win::tray::{TrayCommand, TrayDisplayState, TrayHandle};
@@ -45,7 +45,7 @@ pub fn format_display(session: Option<&ActiveSession>) -> TrayDisplayState {
     };
     if s.stream_mode {
         return TrayDisplayState {
-            tooltip: "Muttstrap — Playing Roblox (Stream Mode)".into(),
+            tooltip: "Shacostrap — Playing Roblox (Stream Mode)".into(),
             header: "Playing Roblox (Stream Mode)".into(),
             in_game: true,
             can_copy_link: false,
@@ -67,7 +67,7 @@ pub fn format_display(session: Option<&ActiveSession>) -> TrayDisplayState {
     };
     let can_copy = s.place_id > 0 && (!s.job_id.is_empty() || !s.access_code.is_empty());
     TrayDisplayState {
-        tooltip: format!("Muttstrap — {game}{loc_suffix}"),
+        tooltip: format!("Shacostrap — {game}{loc_suffix}"),
         header: format!("{game}{loc_suffix}"),
         in_game: s.place_id > 0,
         can_copy_link: can_copy,
@@ -102,8 +102,8 @@ pub fn format_server_toast(
     Some((title, body))
 }
 
-/// Who answers "Open Muttstrap": the main window of this process, or (for a link launch, which has no
-/// window) a fresh Muttstrap window process.
+/// Who answers "Open Shacostrap": the main window of this process, or (for a link launch, which has no
+/// window) a fresh Shacostrap window process.
 #[derive(Clone)]
 enum WindowTarget {
     Main(slint::Weak<AppWindow>),
@@ -111,7 +111,7 @@ enum WindowTarget {
 }
 
 fn tray_allowed(store: &Settings) -> bool {
-    !cfg!(test) && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() && store.get_bool("trayIconEnabled", true)
+    !cfg!(test) && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() && store.get_bool("trayIconEnabled", true)
 }
 
 /// Starts the Windows 10 / 11 system tray icon when `trayIconEnabled` is true (skipped in tests & snapshots).
@@ -120,7 +120,7 @@ pub fn start(weak: slint::Weak<AppWindow>, store: Arc<Settings>) {
 }
 
 /// Tray icon for link launches (`roblox-player:` from the website): same menu, every item works.
-/// "Open Muttstrap" there starts a normal Muttstrap window.
+/// "Open Shacostrap" there starts a normal Shacostrap window.
 pub fn ensure_headless_tray(store: &Arc<Settings>) {
     spawn_tray(store.clone(), WindowTarget::SpawnNew);
 }
@@ -170,11 +170,11 @@ fn open_window(target: &WindowTarget, console_history: bool) {
         }
         WindowTarget::SpawnNew => match std::env::current_exe().and_then(|exe| std::process::Command::new(exe).spawn()) {
             Ok(_) => {
-                log::line(LOG_CAT, "Opened the Muttstrap window from the launch tray icon.");
+                log::line(LOG_CAT, "Opened the Shacostrap window from the launch tray icon.");
                 // the new window brings its own tray icon; drop this one so there are never two
                 shutdown();
             }
-            Err(e) => notify("Muttstrap", &format!("Could not open Muttstrap: {e}")),
+            Err(e) => notify("Shacostrap", &format!("Could not open Shacostrap: {e}")),
         },
     }
 }
@@ -190,7 +190,7 @@ fn handle_command(cmd: TrayCommand, store: &Arc<Settings>, target: &WindowTarget
                 let url =
                     crate::discord_rpc::build_https_join_url(s.place_id, &s.job_id, s.server_kind, &s.access_code, "");
                 if win::tray::copy_clipboard_text(&url) {
-                    notify("Muttstrap", "Copied server join link to clipboard.");
+                    notify("Shacostrap", "Copied server join link to clipboard.");
                 }
             }
         }
@@ -203,7 +203,7 @@ fn handle_command(cmd: TrayCommand, store: &Arc<Settings>, target: &WindowTarget
                 thread::spawn(move || {
                     let args = links::link_to_args(&url);
                     if let Err(e) = roblox::launch(&store_c, &args, &|_| {}) {
-                        notify("Muttstrap", &e);
+                        notify("Shacostrap", &e);
                     }
                 });
             }
@@ -212,7 +212,7 @@ fn handle_command(cmd: TrayCommand, store: &Arc<Settings>, target: &WindowTarget
             let store_c = store.clone();
             thread::spawn(move || {
                 if let Err(e) = roblox::launch(&store_c, &[], &|_| {}) {
-                    notify("Muttstrap", &e);
+                    notify("Shacostrap", &e);
                 }
             });
         }
@@ -220,14 +220,14 @@ fn handle_command(cmd: TrayCommand, store: &Arc<Settings>, target: &WindowTarget
             log::line(LOG_CAT, "Launch Roblox Studio requested from tray.");
             let store_c = store.clone();
             thread::spawn(move || match crate::studio::launch(&store_c, &[], &|_| {}) {
-                Ok(done) => notify("Muttstrap Studio", done),
-                Err(e) => notify("Muttstrap Studio", &e),
+                Ok(done) => notify("Shacostrap Studio", done),
+                Err(e) => notify("Shacostrap Studio", &e),
             });
         }
         TrayCommand::KillRoblox => {
             win::close_processes(&[roblox::PLAYER_EXE, "RobloxPlayerLauncher.exe"], true);
             clear_session();
-            notify("Muttstrap", "Closed running Roblox client(s).");
+            notify("Shacostrap", "Closed running Roblox client(s).");
         }
         TrayCommand::Quit => {
             match target {
@@ -298,7 +298,7 @@ pub fn is_active() -> bool {
 
 /// Shows a native Windows 10 / 11 notification banner via the active tray icon.
 pub fn notify(title: &str, body: &str) {
-    if cfg!(test) || std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some() {
+    if cfg!(test) || std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some() {
         return;
     }
     let g = state().lock().unwrap_or_else(|p| p.into_inner());
@@ -322,7 +322,7 @@ pub fn notify_server_joined(
 /// Fires a Windows 10 / 11 notification when Auto-Rejoin begins its countdown.
 pub fn notify_rejoin(delay_secs: u64) {
     notify(
-        "Muttstrap Auto-Rejoin",
+        "Shacostrap Auto-Rejoin",
         &format!("Disconnected from server. Rejoining in {delay_secs}s..."),
     );
 }

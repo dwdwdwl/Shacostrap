@@ -1,4 +1,4 @@
-//! Integrations page <-> `%APPDATA%\Muttstrap\integrations.json`,
+//! Integrations page <-> `%APPDATA%\Shacostrap\integrations.json`,
 //! plus `Stream Mode` (`settings.json -> enableStreamMode`), Studio RPC plugin/bridge sync,
 //! and Custom Integrations editing rows (`ui/pages/integrations.slint`).
 use crate::settings::{self, Settings};
@@ -91,7 +91,7 @@ pub fn path() -> PathBuf {
 pub fn wire(app: &AppWindow, store: &Arc<Settings>) {
     let cfg = load(&path());
     wire_with_config(app, store, &cfg);
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         studio_rpc::apply(&cfg, store);
     }
 }
@@ -333,7 +333,7 @@ mod tests {
     use serde_json::Value;
 
     fn tmp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("muttstrap-int-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-int-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir.join("integrations.json")
@@ -412,7 +412,7 @@ mod tests {
     fn custom_integrations_ui_rows_and_stream_mode_roundtrip() {
         i_slint_backend_testing::init_no_event_loop();
         let app = AppWindow::new().unwrap();
-        let sp = std::env::temp_dir().join(format!("muttstrap-int-s-{}.json", std::process::id()));
+        let sp = std::env::temp_dir().join(format!("Shacostrap-int-s-{}.json", std::process::id()));
         let _ = fs::remove_file(&sp);
         let store = Settings::open(sp.clone());
         let cfg = Integrations {

@@ -349,10 +349,10 @@ mod tests {
 
     #[test]
     fn does_not_corrupt_two_letter_username() {
-        let input = r#"Always allow C:\Users\Al\AppData\Local\Muttstrap and C:\\Users\\Al\\test for Al"#;
+        let input = r#"Always allow C:\Users\Al\AppData\Local\Shacostrap and C:\\Users\\Al\\test for Al"#;
         let scrubbed = scrub_with(input, Some(r"C:\Users\Al"), Some("Al"));
         assert!(scrubbed.starts_with("Always allow "), "must not corrupt 'Always': {scrubbed}");
-        assert!(scrubbed.contains(r"%UserProfile%\AppData\Local\Muttstrap"), "{scrubbed}");
+        assert!(scrubbed.contains(r"%UserProfile%\AppData\Local\Shacostrap"), "{scrubbed}");
         assert!(scrubbed.contains(r"%UserProfile%\\test"), "{scrubbed}");
         assert!(scrubbed.ends_with("for Al"), "2-letter bare username skipped: {scrubbed}");
     }

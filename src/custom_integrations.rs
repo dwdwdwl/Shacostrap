@@ -179,7 +179,7 @@ mod tests {
     fn spawn_skips_missing_and_closes_autoclose_child() {
         let missing = CustomIntegration {
             name: "Missing".into(),
-            location: r"Q:\muttstrap\missing\tool.exe".into(),
+            location: r"Q:\Shacostrap\missing\tool.exe".into(),
             launch_args: String::new(),
             auto_close: true,
         };

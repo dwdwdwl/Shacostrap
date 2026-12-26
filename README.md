@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="assets/muttstrap_logo_t.png" alt="Muttstrap" width="360" />
+<img src="assets/Shacostrap_logo_t.png" alt="Shacostrap" width="360" />
 
-# Muttstrap
+# Shacostrap
 
 Native Roblox bootstrapper, FastFlag engine, and system toolkit for Windows 10/11 — written in Rust with [Slint](https://slint.dev).
 
-[![CI](https://img.shields.io/github/actions/workflow/status/4anti/Muttstrap/ci.yml?style=flat-square&label=CI&color=2b3137)](https://github.com/4anti/Muttstrap/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/4anti/Shacostrap/ci.yml?style=flat-square&label=CI&color=2b3137)](https://github.com/4anti/Shacostrap/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-2b3137?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-2b3137?style=flat-square)](https://github.com/4anti/Muttstrap/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-2b3137?style=flat-square)](https://github.com/4anti/Shacostrap/releases/latest)
 [![Discord](https://img.shields.io/badge/Discord-Community-5865F2?style=flat-square)](https://discord.gg/CvYeehRCRE)
 
 [Download](#download) · [Interface](#interface) · [Features](#features) · [Security](#security) · [Build](#building-from-source) · [Contributing](CONTRIBUTING.md)
 
 <br />
 
-<img src=".github/showcase/hero-showcase.png" alt="Muttstrap FastFlag Editor and Launch Splash" width="96%" />
+<img src=".github/showcase/hero-showcase.png" alt="Shacostrap FastFlag Editor and Launch Splash" width="96%" />
 
 </div>
 
@@ -23,12 +23,12 @@ Native Roblox bootstrapper, FastFlag engine, and system toolkit for Windows 10/1
 
 ## Download
 
-Available on [**GitHub Releases**](https://github.com/4anti/Muttstrap/releases/latest). No VC++ Redistributable required (`+crt-static`).
+Available on [**GitHub Releases**](https://github.com/4anti/Shacostrap/releases/latest). No VC++ Redistributable required (`+crt-static`).
 
 | Package | Size | Purpose |
 |---|---|---|
-| **`MuttstrapSetup.exe`** *(recommended)* | `< 1 MB` | Lightweight signed web installer. Fetches `Muttstrap.exe` over HTTPS, verifies SHA-256 + Ed25519, and launches setup. |
-| **`Muttstrap.exe`** *(standalone)* | `~60 MB` | Single portable/self-installing executable with built-in first-run wizard, protocol handler, and one-click auto-updater. |
+| **`ShacostrapSetup.exe`** *(recommended)* | `< 1 MB` | Lightweight signed web installer. Fetches `Shacostrap.exe` over HTTPS, verifies SHA-256 + Ed25519, and launches setup. |
+| **`Shacostrap.exe`** *(standalone)* | `~60 MB` | Single portable/self-installing executable with built-in first-run wizard, protocol handler, and one-click auto-updater. |
 
 ## Interface
 
@@ -76,10 +76,10 @@ Available on [**GitHub Releases**](https://github.com/4anti/Muttstrap/releases/l
 
 ## Security
 
-Release workflows (`.github/workflows/release.yml`) generate SHA-256 digests and Ed25519 signatures for both `Muttstrap.exe` and `MuttstrapSetup.exe`:
+Release workflows (`.github/workflows/release.yml`) generate SHA-256 digests and Ed25519 signatures for both `Shacostrap.exe` and `ShacostrapSetup.exe`:
 
 - **HTTPS-only delivery:** Both the web installer and self-updater refuse plain HTTP URLs and cross-scheme redirects.
-- **Cryptographic verification:** Downloaded binaries are hashed in-stream and checked with `ed25519_dalek::VerifyingKey::verify_strict` over `muttstrap-update-v1:{tag}:{sha256}` before touching disk. Any mismatch deletes `.part` immediately.
+- **Cryptographic verification:** Downloaded binaries are hashed in-stream and checked with `ed25519_dalek::VerifyingKey::verify_strict` over `Shacostrap-update-v1:{tag}:{sha256}` before touching disk. Any mismatch deletes `.part` immediately.
 - **Credential & log hygiene:** Account tokens use Windows DPAPI (`CryptProtectData`); runtime logs scrub `.ROBLOSECURITY`, launch tickets, private server codes, and local Windows usernames (`src/scrubber.rs`).
 
 Report vulnerabilities privately via [SECURITY.md](SECURITY.md).
@@ -89,18 +89,18 @@ Report vulnerabilities privately via [SECURITY.md](SECURITY.md).
 Requires Windows 10/11 (x64), stable Rust (MSVC), and the Windows SDK (`rc.exe` is picked up automatically by `build.rs`).
 
 ```powershell
-git clone https://github.com/4anti/Muttstrap.git
-cd Muttstrap
+git clone https://github.com/4anti/Shacostrap.git
+cd Shacostrap
 
-cargo run                            # Debug window (skips HKCU protocol takeover unless MUTTSTRAP_DEV_REGISTER=1)
+cargo run                            # Debug window (skips HKCU protocol takeover unless Shacostrap_DEV_REGISTER=1)
 cargo test --all-targets             # Unit & headless Slint UI tests (never launches Roblox)
 cargo clippy --all-targets -- -D warnings
 cargo run -- --self-check            # Offline self-check suite
-cargo build --release                # -> target/release/muttstrap.exe
+cargo build --release                # -> target/release/Shacostrap.exe
 ```
 
 <details>
-<summary>Lightweight Web Installer (<code>MuttstrapSetup.exe</code>) &amp; Fork Overrides</summary>
+<summary>Lightweight Web Installer (<code>ShacostrapSetup.exe</code>) &amp; Fork Overrides</summary>
 
 ```powershell
 cargo test --manifest-path installer/Cargo.toml --all-targets
@@ -109,9 +109,9 @@ cargo build --release --manifest-path installer/Cargo.toml
 ```
 
 Compile-time environment variables for forks:
-- `MUTTSTRAP_RELEASE_API_URL` — Custom GitHub Releases API endpoint for both binaries
-- `MUTTSTRAP_ED25519_PUBKEY_HEX` — 64-char hex Ed25519 public key matching `MUTTSTRAP_SIGNING_KEY`
-- `MUTTSTRAP_LINK_GITHUB` / `MUTTSTRAP_LINK_DISCORD` — Custom header and About page links
+- `Shacostrap_RELEASE_API_URL` — Custom GitHub Releases API endpoint for both binaries
+- `Shacostrap_ED25519_PUBKEY_HEX` — 64-char hex Ed25519 public key matching `Shacostrap_SIGNING_KEY`
+- `Shacostrap_LINK_GITHUB` / `Shacostrap_LINK_DISCORD` — Custom header and About page links
 
 </details>
 

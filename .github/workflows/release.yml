@@ -54,11 +54,11 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target\release\muttstrap.exe dist\Muttstrap.exe -Force
-          Copy-Item installer\target\release\MuttstrapSetup.exe dist\MuttstrapSetup.exe -Force
-          $setupBytes = (Get-Item dist\MuttstrapSetup.exe).Length
-          if ($setupBytes -ge 2MB) { throw "MuttstrapSetup.exe exceeded 2 MB ($setupBytes bytes)" }
-          foreach ($name in @("Muttstrap.exe", "MuttstrapSetup.exe")) {
+          Copy-Item target\release\Shacostrap.exe dist\Shacostrap.exe -Force
+          Copy-Item installer\target\release\ShacostrapSetup.exe dist\ShacostrapSetup.exe -Force
+          $setupBytes = (Get-Item dist\ShacostrapSetup.exe).Length
+          if ($setupBytes -ge 2MB) { throw "ShacostrapSetup.exe exceeded 2 MB ($setupBytes bytes)" }
+          foreach ($name in @("Shacostrap.exe", "ShacostrapSetup.exe")) {
             $hash = (Get-FileHash "dist\$name" -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $name" | Out-File "dist\$name.sha256" -Encoding ascii -NoNewline
             Write-Host "$name -> $hash ($((Get-Item "dist\$name").Length) bytes)"
@@ -67,22 +67,22 @@ jobs:
       - name: Sign release artifacts (Ed25519)
         shell: pwsh
         env:
-          MUTTSTRAP_SIGNING_KEY: ${{ secrets.MUTTSTRAP_SIGNING_KEY }}
+          Shacostrap_SIGNING_KEY: ${{ secrets.Shacostrap_SIGNING_KEY }}
         run: |
-          if (-not $env:MUTTSTRAP_SIGNING_KEY) { throw "Missing MUTTSTRAP_SIGNING_KEY secret" }
+          if (-not $env:Shacostrap_SIGNING_KEY) { throw "Missing Shacostrap_SIGNING_KEY secret" }
           python -m pip install --quiet cryptography
           python -c @"
           import os
           from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
           from cryptography.hazmat.primitives import serialization
-          key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(os.environ['MUTTSTRAP_SIGNING_KEY'].strip()))
+          key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(os.environ['Shacostrap_SIGNING_KEY'].strip()))
           pub = key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
           if pub != os.environ['EXPECTED_PUBKEY_HEX']:
               raise SystemExit('Signing key does not match the key built into the app; refusing to sign.')
           tag = os.environ['GITHUB_REF_NAME']
-          for name in ('Muttstrap.exe', 'MuttstrapSetup.exe'):
+          for name in ('Shacostrap.exe', 'ShacostrapSetup.exe'):
               sha = open(f'dist/{name}.sha256', 'r', encoding='ascii').read().split()[0]
-              msg = f'muttstrap-update-v1:{tag}:{sha}'.encode()
+              msg = f'Shacostrap-update-v1:{tag}:{sha}'.encode()
               sig = key.sign(msg)
               key.public_key().verify(sig, msg)
               open(f'dist/{name}.sig', 'w', encoding='ascii').write(sig.hex())
@@ -95,7 +95,7 @@ jobs:
           $tag = "${{ github.ref_name }}"
           $lines = Get-Content CHANGELOG.md
           $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($tag))\b" | Select-Object -First 1).LineNumber
-          if (-not $start) { "Muttstrap $tag" | Out-File notes.md -Encoding utf8; exit 0 }
+          if (-not $start) { "Shacostrap $tag" | Out-File notes.md -Encoding utf8; exit 0 }
           $body = @()
           foreach ($l in $lines[$start..($lines.Count - 1)]) { if ($l -match '^## ') { break }; $body += $l }
           ($body -join "`n").Trim() | Out-File notes.md -Encoding utf8
@@ -106,7 +106,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "${{ github.ref_name }}"
-          dist\Muttstrap.exe dist\Muttstrap.exe.sha256 dist\Muttstrap.exe.sig
-          dist\MuttstrapSetup.exe dist\MuttstrapSetup.exe.sha256 dist\MuttstrapSetup.exe.sig
-          --title "Muttstrap ${{ github.ref_name }}"
+          dist\Shacostrap.exe dist\Shacostrap.exe.sha256 dist\Shacostrap.exe.sig
+          dist\ShacostrapSetup.exe dist\ShacostrapSetup.exe.sha256 dist\ShacostrapSetup.exe.sig
+          --title "Shacostrap ${{ github.ref_name }}"
           --notes-file notes.md

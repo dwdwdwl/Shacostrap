@@ -1,4 +1,4 @@
-// Muttstrap - entry point.
+// Shacostrap - entry point.
 // a GUI app in every build: no console window pops up (debug builds are what gets run day to day too)
 #![windows_subsystem = "windows"]
 mod about;
@@ -152,7 +152,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let store = Arc::new(settings::Settings::open(settings::Settings::default_path()));
     http::sync_from_settings(&store);
     live_flags::init_from_disk_cache();
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         ffm_bridge::publish_heartbeat(&store, true);
     }
     if let Some(code) = run_headless(&store, &args) {
@@ -187,15 +187,15 @@ fn main() -> Result<(), slint::PlatformError> {
     onboarding::wire(&app, &store);
     if !cfg!(test)
         && !onboarding::is_pending(&store)
-        && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none()
-        && std::env::var_os("MUTTSTRAP_DEV_ONBOARDING").is_none()
+        && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none()
+        && std::env::var_os("Shacostrap_DEV_ONBOARDING").is_none()
     {
         schedule_startup_ffm_check(app.as_weak(), store.clone(), 0);
     }
     {
         let (weak, store_p) = (app.as_weak(), store.clone());
         app.on_page_opened(move |page| {
-            if cfg!(test) || std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some() {
+            if cfg!(test) || std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some() {
                 return;
             }
             let Some(a) = weak.upgrade() else { return };
@@ -260,7 +260,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let _ = preset_editor::save_active_draft_if_dirty(&a, &store_s);
             start_job(&weak, &store_s, Job::Save);
             if !cfg!(test)
-                && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none()
+                && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none()
                 && matches!(a.get_current_page(), 2 | 7 | 8 | 15)
             {
                 let _ = ffm_bridge::maybe_prompt_conflict(&a, &store_s, "Save FastFlags");
@@ -281,7 +281,7 @@ fn main() -> Result<(), slint::PlatformError> {
     links::wire(&app);
     accounts::wire(&app, &store);
     tray::start(app.as_weak(), store.clone());
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         live_flags::start_watchdog(store.clone());
     }
 
@@ -292,7 +292,7 @@ fn main() -> Result<(), slint::PlatformError> {
             // only hide when there really is a tray icon to bring the window back
             if tray::is_active()
                 && store_close.get_bool("minimizeToTray", false)
-                && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none()
+                && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none()
             {
                 if let Some(a) = weak_close.upgrade() {
                     let _ = a.hide();
@@ -305,7 +305,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     // keep roblox:// pointing at the right exe & run background maintenance + startup Self-Dumper; skipped for dev snapshots
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         let store = store.clone();
         let weak_startup = app.as_weak();
         std::thread::spawn(move || {
@@ -321,7 +321,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
             if !cfg!(test)
                 && !onboarding::is_pending(&store)
-                && std::env::var_os("MUTTSTRAP_DEV_ONBOARDING").is_none()
+                && std::env::var_os("Shacostrap_DEV_ONBOARDING").is_none()
             {
                 let weak_prog = weak_startup.clone();
                 let res = live_flags::sync_update_and_self_dump(&store, false, &|msg| {
@@ -359,20 +359,20 @@ fn main() -> Result<(), slint::PlatformError> {
         });
     }
 
-    // Dev aid: MUTTSTRAP_DEV_SIZE=1920x1080 pins physical window dimensions (run with SLINT_SCALE_FACTOR=1).
-    if let Some((w, h)) = std::env::var("MUTTSTRAP_DEV_SIZE")
+    // Dev aid: Shacostrap_DEV_SIZE=1920x1080 pins physical window dimensions (run with SLINT_SCALE_FACTOR=1).
+    if let Some((w, h)) = std::env::var("Shacostrap_DEV_SIZE")
         .ok()
         .and_then(|s| s.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?))))
     {
         app.window().set_position(slint::PhysicalPosition::new(0, 0));
         app.window().set_size(slint::PhysicalSize::new(w, h));
     }
-    // Dev aid: MUTTSTRAP_DEV_PAGE=<nav index> opens straight onto a page for capture.
-    if let Some(page) = std::env::var("MUTTSTRAP_DEV_PAGE").ok().and_then(|s| s.parse().ok()) {
+    // Dev aid: Shacostrap_DEV_PAGE=<nav index> opens straight onto a page for capture.
+    if let Some(page) = std::env::var("Shacostrap_DEV_PAGE").ok().and_then(|s| s.parse().ok()) {
         app.set_current_page(page);
     }
-    // Dev aid: MUTTSTRAP_DEV_SNAPSHOT=<out.png> renders one frame from the window's own buffer and exits.
-    if let Ok(path) = std::env::var("MUTTSTRAP_DEV_SNAPSHOT") {
+    // Dev aid: Shacostrap_DEV_SNAPSHOT=<out.png> renders one frame from the window's own buffer and exits.
+    if let Ok(path) = std::env::var("Shacostrap_DEV_SNAPSHOT") {
         // off-screen, so it neither covers the desktop nor catches stray wheel events
         app.window().set_position(slint::PhysicalPosition::new(-4000, 0));
         let weak = app.as_weak();
@@ -393,7 +393,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     app.show()?;
-    if std::env::var_os("MUTTSTRAP_DEV_SIZE").is_none() && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if std::env::var_os("Shacostrap_DEV_SIZE").is_none() && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         splash::schedule_center_on_primary(app.as_weak());
     }
     let ran = slint::run_event_loop_until_quit();
@@ -406,7 +406,7 @@ fn main() -> Result<(), slint::PlatformError> {
     studio_rpc::stop();
     discord_rpc::shutdown();
     tray::shutdown();
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         ffm_bridge::publish_heartbeat(&store, false);
     }
     ran
@@ -419,9 +419,9 @@ fn run_headless(store: &Arc<settings::Settings>, args: &[String]) -> Option<i32>
     if let Some(code) = run_early_cli(args) {
         return Some(code);
     }
-    let use_splash = !splash::wants_no_splash(args) && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none();
-    // Dev aid: MUTTSTRAP_DEV_SPLASH=<seconds> shows the launch splash with a fake wait (no Roblox started).
-    if let Some(secs) = std::env::var("MUTTSTRAP_DEV_SPLASH").ok().and_then(|s| s.parse::<u64>().ok()) {
+    let use_splash = !splash::wants_no_splash(args) && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none();
+    // Dev aid: Shacostrap_DEV_SPLASH=<seconds> shows the launch splash with a fake wait (no Roblox started).
+    if let Some(secs) = std::env::var("Shacostrap_DEV_SPLASH").ok().and_then(|s| s.parse::<u64>().ok()) {
         return Some(splash::run_dev_preview(store, secs));
     }
     if let Some(studio_args) = studio::parse_studio_cli(args) {
@@ -437,7 +437,7 @@ fn run_headless(store: &Arc<settings::Settings>, args: &[String]) -> Option<i32>
     } else {
         let roblox_args = links::link_to_args(&cli.link?);
         if !cli.multi_instance && !store.switch(settings::PROTOCOL_INTERCEPTION) {
-            // "Launch via Muttstrap" is off: hand the link straight to Roblox, no flags, no window
+            // "Launch via Shacostrap" is off: hand the link straight to Roblox, no flags, no window
             return Some(exit_code(roblox::start_direct(&roblox_args).map(|()| "Roblox started")));
         }
         roblox_args
@@ -496,7 +496,7 @@ fn exit_code(result: Result<&str, String>) -> i32 {
         Err(e) => {
             eprintln!("{e}");
             // headless runs have no window or console, so show the error instead of dropping the link silently
-            win::show_error("Muttstrap", &e);
+            win::show_error("Shacostrap", &e);
             1
         }
     }
@@ -576,7 +576,7 @@ fn launch_with_conflict_check(
     job: Job,
 ) {
     let Some(a) = weak.upgrade() else { return };
-    if cfg!(test) || std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some() {
+    if cfg!(test) || std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some() {
         start_job(weak, store, job);
         return;
     }
@@ -657,7 +657,7 @@ fn start_job(weak: &slint::Weak<AppWindow>, store: &Arc<settings::Settings>, job
         if job != Job::Save && result.is_ok() && !store.switch(settings::MULTI_INSTANCE) {
             match store.get_str("afterLaunch", prefs::AFTER_LAUNCH[0].0).as_str() {
                 "stay" => {}
-                // keep the event loop (tray "Open Muttstrap", running macros, live watchdog/hotkey) alive while Roblox runs
+                // keep the event loop (tray "Open Shacostrap", running macros, live watchdog/hotkey) alive while Roblox runs
                 "close" if tray::is_active() || macro_engine::is_running() || live_flags::needs_background_hold(&store) => {
                     hide_until_roblox_exits(&weak, false)
                 }
@@ -782,7 +782,7 @@ fn sync_existing_flags_to_profile(app_dir: &std::path::Path, active_id: &str) ->
 }
 
 /// Writes settings.json, the editor's fastflags.json (when edited), ClientAppSettings.json,
-/// and re-points the protocol handler (it reads the just-saved "Launch via Muttstrap" toggle).
+/// and re-points the protocol handler (it reads the just-saved "Launch via Shacostrap" toggle).
 /// False when settings or flags could not be written.
 fn save_all(store: &settings::Settings, user_flags: Option<&str>) -> bool {
     let mut ok = store.save();
@@ -885,7 +885,7 @@ mod tests {
     #[test]
     fn sync_existing_flags_to_profile_syncs_empty_object() {
         let dir = std::env::temp_dir().join(format!(
-            "muttstrap-main-sync-test-{}",
+            "Shacostrap-main-sync-test-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap_or_default()

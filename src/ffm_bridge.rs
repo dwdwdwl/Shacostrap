@@ -1,7 +1,7 @@
 //! Read-only FFM (Roblox FFlag Manager) Companion Bridge.
 //!
 //! Strictly reads `%USERPROFILE%\.FFlagManager\` (never mutating any FFM file) and publishes a
-//! forward-compatible peer heartbeat under `%LOCALAPPDATA%\FFM-Muttstrap-Bridge\muttstrap.json`.
+//! forward-compatible peer heartbeat under `%LOCALAPPDATA%\FFM-Shacostrap-Bridge\Shacostrap.json`.
 use crate::fastflags::{self, Flags};
 use crate::presets::is_stripped_flag;
 use crate::settings::{self, Settings};
@@ -23,21 +23,21 @@ pub const MAX_META_BYTES: usize = 2 * 1024 * 1024;
 /// FFM presets.json holds every saved preset (often 3+ MB); 2 MB made it read as empty.
 pub const MAX_PRESETS_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_OFFSETS_BYTES: usize = 16 * 1024 * 1024;
-pub const BRIDGE_DIR_NAME: &str = "FFM-Muttstrap-Bridge";
+pub const BRIDGE_DIR_NAME: &str = "FFM-Shacostrap-Bridge";
 const STATUS_TTL: Duration = Duration::from_secs(3);
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FlagMergeMode {
     #[default]
     FfmWins,
-    MuttstrapWins,
+    ShacostrapWins,
     Off,
 }
 
 impl FlagMergeMode {
     pub fn from_str(raw: &str) -> Self {
         match raw.trim().to_ascii_lowercase().as_str() {
-            "muttstrap_wins" | "muttstrap" => Self::MuttstrapWins,
+            "Shacostrap_wins" | "Shacostrap" => Self::ShacostrapWins,
             "off" | "none" | "disabled" => Self::Off,
             _ => Self::FfmWins,
         }
@@ -46,7 +46,7 @@ impl FlagMergeMode {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::FfmWins => "ffm_wins",
-            Self::MuttstrapWins => "muttstrap_wins",
+            Self::ShacostrapWins => "Shacostrap_wins",
             Self::Off => "off",
         }
     }
@@ -54,10 +54,10 @@ impl FlagMergeMode {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FlagOrigin {
-    Muttstrap,
+    Shacostrap,
     Ffm,
     MergedFfmWon,
-    MergedMuttstrapWon,
+    MergedShacostrapWon,
 }
 
 #[allow(dead_code)]
@@ -132,7 +132,7 @@ pub struct PeerHeartbeat {
     pub active_channel: String,
     pub active_profile_id: String,
     pub active_roblox_build: String,
-    pub muttstrap_flags_path: String,
+    pub Shacostrap_flags_path: String,
 }
 
 struct CachedStatus {
@@ -157,7 +157,7 @@ pub fn ffm_dir() -> Option<PathBuf> {
     std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join(".FFlagManager"))
 }
 
-/// Neutral shared bridge folder: `%LOCALAPPDATA%\FFM-Muttstrap-Bridge`.
+/// Neutral shared bridge folder: `%LOCALAPPDATA%\FFM-Shacostrap-Bridge`.
 pub fn bridge_dir() -> Option<PathBuf> {
     std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join(BRIDGE_DIR_NAME))
 }
@@ -443,7 +443,7 @@ pub fn publish_heartbeat(store: &Settings, running: bool) {
         .unwrap_or_default();
     let payload = PeerHeartbeat {
         schema_version: 1,
-        app: "muttstrap".into(),
+        app: "Shacostrap".into(),
         version: env!("CARGO_PKG_VERSION").into(),
         pid: std::process::id(),
         running,
@@ -470,16 +470,16 @@ pub fn publish_heartbeat(store: &Settings, running: bool) {
         active_channel,
         active_profile_id: profiles.active_profile_id,
         active_roblox_build: active_build,
-        muttstrap_flags_path: fastflags::user_flags_path().to_string_lossy().into_owned(),
+        Shacostrap_flags_path: fastflags::user_flags_path().to_string_lossy().into_owned(),
     };
-    let _ = write_peer_file(&dir.join("muttstrap.json"), &payload);
+    let _ = write_peer_file(&dir.join("Shacostrap.json"), &payload);
 }
 
 // ---- Option B Flag Merge & Zero-Conflict Coordination Guards ----
 
-/// Combines Muttstrap's base flag set with enabled FFM `user_flags.json` entries according to `mode`.
+/// Combines Shacostrap's base flag set with enabled FFM `user_flags.json` entries according to `mode`.
 /// - Collisions match case-insensitively on `clean_flag_name(key)`.
-/// - Bare unprefixed FFM entries keep Muttstrap's valid prefix on collision; standalone bare entries
+/// - Bare unprefixed FFM entries keep Shacostrap's valid prefix on collision; standalone bare entries
 ///   are kept in `live_flags` and dropped from `json_flags` (since `ClientAppSettings.json` needs prefixes).
 /// - `FPS_FLAGS` are always stripped from `json_flags`, and also stripped from `live_flags` when `strip_live_fps` is true.
 pub fn merge_with_ffm(
@@ -492,7 +492,7 @@ pub fn merge_with_ffm(
     let mut live_flags = base.clone();
     let mut origins: HashMap<String, FlagOrigin> = base
         .keys()
-        .map(|k| (k.clone(), FlagOrigin::Muttstrap))
+        .map(|k| (k.clone(), FlagOrigin::Shacostrap))
         .collect();
     let mut clean_index: HashMap<String, String> = base
         .iter()
@@ -544,8 +544,8 @@ pub fn merge_with_ffm(
                             ffm_merged_count += 1;
                         }
                     }
-                    FlagMergeMode::MuttstrapWins => {
-                        origins.insert(existing_upper, FlagOrigin::MergedMuttstrapWon);
+                    FlagMergeMode::ShacostrapWins => {
+                        origins.insert(existing_upper, FlagOrigin::MergedShacostrapWon);
                     }
                     FlagMergeMode::Off => {}
                 }
@@ -616,8 +616,8 @@ pub enum FfmConflictKind {
     None,
     /// FFM is running and FFM is set as Primary FastFlag Injector -> remind user to edit/clear in FFM.
     FfmIsPrimary,
-    /// FFM is running and Muttstrap is Primary FastFlag Injector -> offer Close FFM / Keep FFM / Ignore.
-    MuttstrapIsPrimaryFfmRunning,
+    /// FFM is running and Shacostrap is Primary FastFlag Injector -> offer Close FFM / Keep FFM / Ignore.
+    ShacostrapIsPrimaryFfmRunning,
 }
 
 impl FfmConflictKind {
@@ -625,7 +625,7 @@ impl FfmConflictKind {
         match self {
             Self::None => 0,
             Self::FfmIsPrimary => 1,
-            Self::MuttstrapIsPrimaryFfmRunning => 2,
+            Self::ShacostrapIsPrimaryFfmRunning => 2,
         }
     }
 }
@@ -652,7 +652,7 @@ pub fn conflict_prompt_kind(
     if primary_injector_ffm {
         FfmConflictKind::FfmIsPrimary
     } else {
-        FfmConflictKind::MuttstrapIsPrimaryFfmRunning
+        FfmConflictKind::ShacostrapIsPrimaryFfmRunning
     }
 }
 
@@ -705,7 +705,7 @@ pub fn maybe_prompt_conflict(app: &AppWindow, store: &Settings, context: &str) -
     kind
 }
 
-/// Wires the FFM Conflict Dialog buttons (`OK / Got it`, `Switch primary to Muttstrap`,
+/// Wires the FFM Conflict Dialog buttons (`OK / Got it`, `Switch primary to Shacostrap`,
 /// `Close FFM now`, `Keep FFM as primary`, `Ignore for this session`).
 /// Wave 2 calls `ffm_bridge::wire_conflict_dialog(&app, &store)` in `src/main.rs` and mounts
 /// `FfmConflictDialog` in `ui/app.slint`.
@@ -724,7 +724,7 @@ pub fn wire_conflict_dialog(app: &AppWindow, store: &Arc<Settings>) {
     {
         let weak = app.as_weak();
         let store_s = store.clone();
-        sb.on_ffm_conflict_switch_muttstrap(move || {
+        sb.on_ffm_conflict_switch_Shacostrap(move || {
             let Some(a) = weak.upgrade() else { return };
             a.global::<Prefs>().set_primary_injector_ffm(false);
             store_s.set(settings::PRIMARY_INJECTOR_FFM.0, Value::Bool(false));
@@ -732,13 +732,13 @@ pub fn wire_conflict_dialog(app: &AppWindow, store: &Arc<Settings>) {
             if !cfg!(test) {
                 publish_heartbeat(&store_s, true);
             }
-            crate::log::line("FFM", "Switched Primary FastFlag Injector to Muttstrap.");
+            crate::log::line("FFM", "Switched Primary FastFlag Injector to Shacostrap.");
             let sb = a.global::<SettingsBridge>();
             sb.invoke_refresh_ffm_companion();
             if !cfg!(test) && is_ffm_running() {
-                sb.set_ffm_conflict_mode(FfmConflictKind::MuttstrapIsPrimaryFfmRunning.dialog_mode());
+                sb.set_ffm_conflict_mode(FfmConflictKind::ShacostrapIsPrimaryFfmRunning.dialog_mode());
                 sb.set_ffm_conflict_status(
-                    "Primary injector switched to Muttstrap. Close FFM now or ignore for this session.".into(),
+                    "Primary injector switched to Shacostrap. Close FFM now or ignore for this session.".into(),
                 );
             } else {
                 sb.set_ffm_conflict_mode(0);
@@ -824,7 +824,7 @@ pub fn console_banner_note(store: &Settings) -> Option<String> {
     let primary_tag = if store.switch(settings::PRIMARY_INJECTOR_FFM) {
         "Primary: FFM"
     } else {
-        "Primary: Muttstrap"
+        "Primary: Shacostrap"
     };
     if st.running {
         let mode = if st.settings.enforcement_mode.is_empty() {
@@ -904,7 +904,7 @@ mod tests {
 
     #[test]
     fn peer_heartbeat_roundtrip_and_ignores_dead_pid() {
-        let tmp = std::env::temp_dir().join(format!("muttstrap_peer_{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("Shacostrap_peer_{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
 
@@ -937,8 +937,8 @@ mod tests {
         assert!(!crate::win::is_pid_alive(0));
         assert!(!crate::win::is_pid_alive(999_999_999));
 
-        let m = format!("Local\\muttstrap-ffm-bridge-test-m-{}", std::process::id());
-        let e = format!("Local\\muttstrap-ffm-bridge-test-e-{}", std::process::id());
+        let m = format!("Local\\Shacostrap-ffm-bridge-test-m-{}", std::process::id());
+        let e = format!("Local\\Shacostrap-ffm-bridge-test-e-{}", std::process::id());
         assert!(!crate::win::mutex_exists(&m));
         let lock = crate::win::hold_named_lock(&m, &e).unwrap();
         assert!(crate::win::mutex_exists(&m));
@@ -959,7 +959,7 @@ mod tests {
             FfmFlagEntry { name: "FFlagFromFfm".into(), value: "True".into(), flag_type: "bool".into(), enabled: true },
         ];
         let merged = merge_with_ffm(&base, &entries, FlagMergeMode::FfmWins, true);
-        // Colliding bare FFM name keeps Muttstrap's valid prefix in json_flags with FFM's value
+        // Colliding bare FFM name keeps Shacostrap's valid prefix in json_flags with FFM's value
         assert_eq!(merged.json_flags.get("FFLAGDEBUGSKYGRAY").map(|(_, v)| v.as_str()), Some("True"));
         assert_eq!(merged.origins.get("FFLAGDEBUGSKYGRAY"), Some(&FlagOrigin::MergedFfmWon));
         // Purely bare unprefixed FFM key is dropped from json_flags, kept in live_flags
@@ -974,7 +974,7 @@ mod tests {
 
     #[test]
     fn scheduled_delay_and_gbs_and_live_yield_guards() {
-        let store = Settings::open(std::env::temp_dir().join("muttstrap_guard_test_nonexistent.json"));
+        let store = Settings::open(std::env::temp_dir().join("Shacostrap_guard_test_nonexistent.json"));
         let mut st = FfmStatus {
             installed: true,
             running: true,
@@ -1020,23 +1020,23 @@ mod tests {
         assert_eq!(conflict_prompt_kind(true, false, true), FfmConflictKind::None);
         assert_eq!(conflict_prompt_kind(true, true, true), FfmConflictKind::None);
 
-        // Running & not suppressed -> FfmIsPrimary vs MuttstrapIsPrimaryFfmRunning
+        // Running & not suppressed -> FfmIsPrimary vs ShacostrapIsPrimaryFfmRunning
         assert_eq!(conflict_prompt_kind(true, true, false), FfmConflictKind::FfmIsPrimary);
-        assert_eq!(conflict_prompt_kind(true, false, false), FfmConflictKind::MuttstrapIsPrimaryFfmRunning);
+        assert_eq!(conflict_prompt_kind(true, false, false), FfmConflictKind::ShacostrapIsPrimaryFfmRunning);
     }
 
     #[test]
     fn wire_conflict_dialog_buttons_update_settings_and_suppression() {
         i_slint_backend_testing::init_no_event_loop();
         set_conflict_suppressed(false);
-        let p = std::env::temp_dir().join(format!("muttstrap-ffm-conflict-{}.json", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-ffm-conflict-{}.json", std::process::id()));
         let _ = fs::remove_file(&p);
         let store = Arc::new(Settings::open(p.clone()));
         let app = AppWindow::new().unwrap();
         wire_conflict_dialog(&app, &store);
 
         let sb = app.global::<SettingsBridge>();
-        open_conflict_dialog(&app, FfmConflictKind::MuttstrapIsPrimaryFfmRunning, "Startup");
+        open_conflict_dialog(&app, FfmConflictKind::ShacostrapIsPrimaryFfmRunning, "Startup");
         assert_eq!(sb.get_ffm_conflict_mode(), 2);
         assert_eq!(sb.get_ffm_conflict_context(), "Startup");
 
@@ -1046,15 +1046,15 @@ mod tests {
         assert!(store.switch(settings::PRIMARY_INJECTOR_FFM));
         assert!(app.global::<Prefs>().get_primary_injector_ffm());
 
-        // Switch primary back to Muttstrap -> sets PRIMARY_INJECTOR_FFM = false
+        // Switch primary back to Shacostrap -> sets PRIMARY_INJECTOR_FFM = false
         open_conflict_dialog(&app, FfmConflictKind::FfmIsPrimary, "Editor");
         assert_eq!(sb.get_ffm_conflict_mode(), 1);
-        sb.invoke_ffm_conflict_switch_muttstrap();
+        sb.invoke_ffm_conflict_switch_Shacostrap();
         assert!(!store.switch(settings::PRIMARY_INJECTOR_FFM));
         assert!(!app.global::<Prefs>().get_primary_injector_ffm());
 
         // Ignore for this session -> suppresses further prompts & closes dialog
-        open_conflict_dialog(&app, FfmConflictKind::MuttstrapIsPrimaryFfmRunning, "Launch");
+        open_conflict_dialog(&app, FfmConflictKind::ShacostrapIsPrimaryFfmRunning, "Launch");
         sb.invoke_ffm_conflict_ignore_session();
         assert_eq!(sb.get_ffm_conflict_mode(), 0);
         assert!(is_conflict_suppressed());

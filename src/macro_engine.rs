@@ -424,7 +424,7 @@ pub fn run_repeat_tap(runner: &MacroRunner<'_>, vk: u16, delay_ms: u32, count: u
     Ok(())
 }
 
-// ---- Persisted Config (`%APPDATA%\Muttstrap\macros.json`) ----
+// ---- Persisted Config (`%APPDATA%\Shacostrap\macros.json`) ----
 
 pub const GAME_IDS: [&str; 4] = ["volleyball42", "tsb", "bladeball", "bloxfruits"];
 
@@ -756,12 +756,12 @@ struct RunningEngine {
     stop_flag: Arc<AtomicBool>,
     hook: Option<HookHandle>,
     worker: Option<JoinHandle<()>>,
-    // one Muttstrap process at a time runs macros, so keys are never sent twice
+    // one Shacostrap process at a time runs macros, so keys are never sent twice
     _lock: Option<crate::win::NamedLock>,
 }
 
-const ENGINE_LOCK_MUTEX: &str = r"Local\Muttstrap_MacroEngine";
-const ENGINE_LOCK_EVENT: &str = r"Local\Muttstrap_MacroEngineEvent";
+const ENGINE_LOCK_MUTEX: &str = r"Local\Shacostrap_MacroEngine";
+const ENGINE_LOCK_EVENT: &str = r"Local\Shacostrap_MacroEngineEvent";
 
 impl RunningEngine {
     fn shutdown(mut self) {
@@ -935,7 +935,7 @@ pub fn start_with_config(cfg: &MacroConfig) -> Result<(), String> {
         let l = crate::win::hold_named_lock(ENGINE_LOCK_MUTEX, ENGINE_LOCK_EVENT)
             .ok_or("Could not start macros (Windows refused the macro lock)")?;
         if !l.owned {
-            return Err("Macros are already running in the Muttstrap that launched Roblox. They hand over when that game closes.".into());
+            return Err("Macros are already running in the Shacostrap that launched Roblox. They hand over when that game closes.".into());
         }
         Some(l)
     };
@@ -969,7 +969,7 @@ pub fn is_running() -> bool {
 }
 
 /// Link launches (website Play): starts the saved macro profile so macros work in the game that
-/// opens, even though no Muttstrap window is shown. Returns true when an engine is now running.
+/// opens, even though no Shacostrap window is shown. Returns true when an engine is now running.
 pub fn start_saved() -> bool {
     let cfg = load_config(&config_path());
     if cfg.active_game.is_empty() {
@@ -1095,7 +1095,7 @@ fn read_from_ui(app: &AppWindow, base: &MacroConfig) -> MacroConfig {
     cfg
 }
 
-/// Wires `MacroPage` (`MacroState` global) to `%APPDATA%\Muttstrap\macros.json` and the live hook engine.
+/// Wires `MacroPage` (`MacroState` global) to `%APPDATA%\Shacostrap\macros.json` and the live hook engine.
 pub fn wire(app: &AppWindow, _store: &Arc<Settings>) {
     let state = Arc::new(Mutex::new(load_config(&config_path())));
     {
@@ -1104,7 +1104,7 @@ pub fn wire(app: &AppWindow, _store: &Arc<Settings>) {
         let ui = app.global::<MacroState>();
         if cfg.active_game.is_empty() {
             ui.set_status_text("Macro OFF — select a game card and turn ON.".into());
-        } else if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+        } else if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
             match start_with_config(&cfg) {
                 Ok(()) => ui.set_status_text(format!("Active: {} (foreground Roblox only)", display_name(&cfg, &cfg.active_game)).into()),
                 Err(e) => ui.set_status_text(e.into()),
@@ -1460,7 +1460,7 @@ mod tests {
 
     #[test]
     fn config_roundtrip_and_clamping_rules() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-macro-cfg-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-macro-cfg-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("macros.json");

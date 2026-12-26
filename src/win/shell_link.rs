@@ -244,8 +244,8 @@ pub fn create_shortcut(
         })?;
     }
 
-    // Stamp `System.AppUserModel.ID` = `Muttstrap.App` via IPropertyStore so Windows 11 Start Menu
-    // shortcuts and native Action Center toasts bind cleanly to Muttstrap.
+    // Stamp `System.AppUserModel.ID` = `Shacostrap.App` via IPropertyStore so Windows 11 Start Menu
+    // shortcuts and native Action Center toasts bind cleanly to Shacostrap.
     let mut prop_raw: *mut c_void = ptr::null_mut();
     // SAFETY: QueryInterface for IID_IPropertyStore on our live IShellLinkW instance.
     let hr_prop = unsafe { (link.vtbl().query_interface)(link.raw, &IID_IPROPERTY_STORE, &mut prop_raw) };

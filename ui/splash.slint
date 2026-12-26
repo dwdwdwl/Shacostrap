@@ -42,9 +42,9 @@ export global SplashLook {
 export component SplashCard inherits Rectangle {
     in property <SplashTheme> look;
     in property <string> style-name: "Fluent Dark";
-    in property <string> icon-choice: "Muttstrap";   // Muttstrap | Emblem | None | Custom
+    in property <string> icon-choice: "Shacostrap";   // Shacostrap | Emblem | None | Custom
     in property <image> custom-icon;
-    in property <string> heading: "Muttstrap";
+    in property <string> heading: "Shacostrap";
     in property <string> subtitle;
     in property <string> cancel-label: "Cancel";
     in property <string> status-text;
@@ -59,7 +59,7 @@ export component SplashCard inherits Rectangle {
     property <bool> show-icon: root.style-name != "Minimal" && root.icon-choice != "None";
     property <image> icon-image: root.icon-choice == "Emblem"
         ? @image-url("../assets/discord/roblox.png")
-        : (root.icon-choice == "Custom" ? root.custom-icon : @image-url("../assets/muttstrap_icon.png"));
+        : (root.icon-choice == "Custom" ? root.custom-icon : @image-url("../assets/Shacostrap_icon.png"));
     property <color> accent-col: root.has-error ? Theme.danger : root.look.accent;
     property <float> frac: max(0.0, min(1.0, root.progress));
     // true in the real launch window: Windows rounds and borders the window itself (DWM), so the card
@@ -258,13 +258,13 @@ export component SplashWindow inherits Window {
     max-height: 220px;
 
     in-out property <string> style-name: "Fluent Dark";
-    in-out property <string> icon-choice: "Muttstrap";
+    in-out property <string> icon-choice: "Shacostrap";
     in-out property <image> custom-icon;
     in-out property <color> custom-surface: #1e1f26;
     in-out property <color> custom-text: #f2f2f5;
     in-out property <color> custom-accent: #ff2d95;
     in-out property <bool> custom-square: false;
-    in-out property <string> heading: "Muttstrap";
+    in-out property <string> heading: "Shacostrap";
     in-out property <string> subtitle: "Preparing Roblox...";
     in-out property <string> cancel-label: "Cancel";
     in-out property <string> status-text: "Checking Roblox...";
@@ -280,7 +280,7 @@ export component SplashWindow inherits Window {
     property <SplashTheme> look: SplashLook.theme(root.style-name, root.custom-surface, root.custom-text, root.custom-accent, root.custom-square);
     icon: root.icon-choice == "Emblem"
         ? @image-url("../assets/discord/roblox.png")
-        : (root.icon-choice == "Custom" ? root.custom-icon : @image-url("../assets/muttstrap_icon.png"));
+        : (root.icon-choice == "Custom" ? root.custom-icon : @image-url("../assets/Shacostrap_icon.png"));
     background: root.look.surface;
 
     // drags the frameless window from anywhere above the footer (the card's Cancel sits on top of it)

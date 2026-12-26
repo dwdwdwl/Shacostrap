@@ -147,8 +147,8 @@ component CreditsTab inherits VerticalLayout {
     FrostCard {
         height: 94px;
         Text { x: 19px; y: 15px; text: Tr.sec-credits; color: #fffffff2; font-size: 11px; font-weight: 700; }
-        Text { x: 19px; y: 34px; text: Tr.abt-made-by-muttstrap; color: Theme.text; font-size: 16px; font-weight: 700; }
-        Text { x: 19px; y: 63px; text: Tr.abt-code-and-feature-ideas-muttstrap; color: Theme.text; font-size: 11px; }
+        Text { x: 19px; y: 34px; text: Tr.abt-made-by-Shacostrap; color: Theme.text; font-size: 16px; font-weight: 700; }
+        Text { x: 19px; y: 63px; text: Tr.abt-code-and-feature-ideas-Shacostrap; color: Theme.text; font-size: 11px; }
     }
     Rectangle { height: 10px; }
     FrostCard {
@@ -183,7 +183,7 @@ component CreditsTab inherits VerticalLayout {
             alignment: start;
             Text { text: Tr.abt-build-companion-diagnostics; color: Theme.text; font-size: 12px; font-weight: 700; }
             Text {
-                text: "Muttstrap " + SettingsBridge.app-version + Tr.abt-windows-11-x64-native-rust;
+                text: "Shacostrap " + SettingsBridge.app-version + Tr.abt-windows-11-x64-native-rust;
                 color: Theme.text-soft;
                 font-size: 11px;
                 wrap: word-wrap;
@@ -268,12 +268,12 @@ component FaqTab inherits VerticalLayout {
         Text { x: 18px; y: 30px; text: Tr.abt-straight-answers-from-the-discord; color: Theme.text-muted; font-size: 10px; }
     }
     QaCard {
-        question: "Is Muttstrap free and open-source?";
+        question: "Is Shacostrap free and open-source?";
         answer: "Yes. Every feature—including multi-instance, version profiles, server browser, presets, and live FastFlag controls—is completely free with zero ads or paywalls.";
     }
     QaCard {
-        question: "How does Muttstrap isolate Roblox versions safely?";
-        answer: "Muttstrap installs Roblox builds inside %LOCALAPPDATA%\\Muttstrap\\version using atomic Park-and-Rename folders (never NTFS junctions), keeping each version profile and its FastFlags cleanly isolated.";
+        question: "How does Shacostrap isolate Roblox versions safely?";
+        answer: "Shacostrap installs Roblox builds inside %LOCALAPPDATA%\\Shacostrap\\version using atomic Park-and-Rename folders (never NTFS junctions), keeping each version profile and its FastFlags cleanly isolated.";
     }
     QaCard {
         question: "How does FPS unlocking work?";
@@ -281,7 +281,7 @@ component FaqTab inherits VerticalLayout {
     }
     QaCard {
         question: "Why aren't my custom FastFlags taking effect?";
-        answer: "1. Make sure 'Allow Muttstrap to manage Fast Flags' is ON and click Save before launching.\n2. Check the Console page for any conflict or override warnings.\n3. For extra FastFlags not applied via ClientAppSettings.json, enable 'Live FastFlag Injection' in Settings.";
+        answer: "1. Make sure 'Allow Shacostrap to manage Fast Flags' is ON and click Save before launching.\n2. Check the Console page for any conflict or override warnings.\n3. For extra FastFlags not applied via ClientAppSettings.json, enable 'Live FastFlag Injection' in Settings.";
     }
 }
 
@@ -295,12 +295,12 @@ component HowToTab inherits VerticalLayout {
             spacing: 8px;
             alignment: start;
             Text { text: Tr.abt-quick-start; color: Theme.text; font-size: 11px; font-weight: 700; }
-            Text { text: Tr.abt-how-to-use-muttstrap; color: Theme.text; font-size: 15px; font-weight: 700; }
+            Text { text: Tr.abt-how-to-use-Shacostrap; color: Theme.text; font-size: 15px; font-weight: 700; }
             Rectangle { height: 4px; }
             Text { text: Tr.abt-core-flow; color: Theme.text; font-size: 12px; font-weight: 700; }
             Step { n: "1"; text: "Configure your FastFlags, Mods, Preset Flags, or Integrations (or import from Bloxstrap/Fishstrap/FFM in Settings)."; }
             Step { n: "2"; text: "Click Save to persist settings, ClientAppSettings.json, and GlobalBasicSettings_13.xml."; }
-            Step { n: "3"; text: "Click Save and Launch (or click Play on roblox.com) — Muttstrap updates Roblox if needed, syncs mods/flags, and launches the client."; }
+            Step { n: "3"; text: "Click Save and Launch (or click Play on roblox.com) — Shacostrap updates Roblox if needed, syncs mods/flags, and launches the client."; }
             Step { n: "4"; text: "Open Console to inspect live logs, run Health Check, or analyze crashes."; }
             Rectangle { height: 4px; }
             Text { text: Tr.abt-version-profiles-fastflag-editor; color: Theme.text; font-size: 12px; font-weight: 700; }
@@ -308,7 +308,7 @@ component HowToTab inherits VerticalLayout {
             Text { text: "• Open FastFlag → FastFlag Editor to add, edit, import, or inspect individual flags and override conflicts."; color: Theme.text; font-size: 11px; wrap: word-wrap; }
             Rectangle { height: 4px; }
             Text { text: Tr.abt-troubleshooting; color: Theme.text; font-size: 12px; font-weight: 700; }
-            Text { text: "• Website Play button does nothing: verify 'Launch via Muttstrap' is enabled in Settings and click Save to repair/register roblox:// handlers."; color: Theme.text; font-size: 11px; wrap: word-wrap; }
+            Text { text: "• Website Play button does nothing: verify 'Launch via Shacostrap' is enabled in Settings and click Save to repair/register roblox:// handlers."; color: Theme.text; font-size: 11px; wrap: word-wrap; }
             Text { text: "• Launch or CDN errors: run Health Check in Console and verify your network/proxy settings."; color: Theme.text; font-size: 11px; wrap: word-wrap; }
             Text { text: "• Crash after changing flags: use Console → Restore Config to reset ClientAppSettings.json to {} and run Crash Analyzer."; color: Theme.text; font-size: 11px; wrap: word-wrap; }
         }
@@ -461,7 +461,7 @@ component MessageCard inherits Rectangle {
                 alignment: center;
                 spacing: 2px;
                 Text { text: "4nti"; color: Theme.text; font-size: 15px; font-weight: 700; }
-                Text { text: "Developer of FastFlag Manager & Muttstrap  ·  github.com/4anti"; color: Theme.text-muted; font-size: 11px; }
+                Text { text: "Developer of FastFlag Manager & Shacostrap  ·  github.com/4anti"; color: Theme.text-muted; font-size: 11px; }
             }
         }
         Rectangle { height: 2px; }
@@ -472,7 +472,7 @@ component MessageCard inherits Rectangle {
         }
         LetterParagraph { text: "You said it again. So here it is."; font-weight: 700; color: #ffffff; }
         LetterParagraph {
-            text: "Muttstrap is that promise, kept. The features you put behind a price tag have been rebuilt properly and handed out at no cost. No \"Apply Flags: 75%\". No \"Injector speed \u{00D7}10\". No \"Anti Ban\" stitched onto a settings file. No $45 lifetime plan \"discounted\" to $20. Just the work, finished well, and free.";
+            text: "Shacostrap is that promise, kept. The features you put behind a price tag have been rebuilt properly and handed out at no cost. No \"Apply Flags: 75%\". No \"Injector speed \u{00D7}10\". No \"Anti Ban\" stitched onto a settings file. No $45 lifetime plan \"discounted\" to $20. Just the work, finished well, and free.";
         }
         LetterParagraph {
             text: "We have no need to tear anyone down; your own pricing page does that eloquently. But the next time you are tempted to speak about another developer's work, choose your words with care. This community remembers, and now it has a choice.";

@@ -14,7 +14,7 @@ export global AppearanceState {
     in-out property <[string]> themes: ["Default", "Purple Haze", "Blood Red", "Ocean", "Emerald", "Sunset", "Mono", "Light"];
     in-out property <[string]> backdrops: ["Default", "Mica", "Acrylic", "Solid"];
     in-out property <[string]> splash-styles: ["Fluent Dark", "Fluent Light", "Classic", "Minimal", "Custom"];
-    in-out property <[string]> splash-icons: ["Muttstrap", "Emblem", "None", "Custom"];
+    in-out property <[string]> splash-icons: ["Shacostrap", "Emblem", "None", "Custom"];
     in-out property <image> splash-custom-icon;
     in-out property <string> splash-icon-error;
 
@@ -166,7 +166,7 @@ component SplashDesigner inherits Card {
                 style-name: Prefs.splash-style;
                 icon-choice: Prefs.splash-icon;
                 custom-icon: AppearanceState.splash-custom-icon;
-                heading: Prefs.splash-title == "" ? "Muttstrap" : Prefs.splash-title;
+                heading: Prefs.splash-title == "" ? "Shacostrap" : Prefs.splash-title;
                 subtitle: "Preparing Roblox...";
                 cancel-label: Tr.splash-cancel;
                 status-text: "Installing Roblox...";
@@ -448,8 +448,8 @@ export component AppearancePage inherits VerticalLayout {
             Toggle { checked <=> Prefs.launch-roblox-shortcut; }
         }
         AppRow {
-            title: Tr.appr-start-muttstrap-with-windows;
-            description: Tr.appr-launch-muttstrap-automatically-into-the;
+            title: Tr.appr-start-Shacostrap-with-windows;
+            description: Tr.appr-launch-Shacostrap-automatically-into-the;
             Toggle { checked <=> Prefs.launch-on-startup; }
         }
     }

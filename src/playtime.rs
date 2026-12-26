@@ -1,4 +1,4 @@
-//! Persistent Roblox playtime tracker & recent server history (`%APPDATA%\Muttstrap\history.json`).
+//! Persistent Roblox playtime tracker & recent server history (`%APPDATA%\Shacostrap\history.json`).
 //! Fed by `src/activity.rs` (skipped while Stream Mode is active) and displayed in Console's History tab.
 use crate::discord_rpc::ServerKind;
 use crate::{settings, HistoryEntry};
@@ -161,7 +161,7 @@ pub fn record_visit_at(
     let _ = save(path, &store);
 }
 
-/// Convenience wrapper writing to `%APPDATA%\Muttstrap\history.json` (no-op in tests).
+/// Convenience wrapper writing to `%APPDATA%\Shacostrap\history.json` (no-op in tests).
 #[allow(clippy::too_many_arguments)]
 pub fn record_visit(
     place_id: i64,
@@ -241,7 +241,7 @@ mod tests {
 
     #[test]
     fn records_playtime_caps_recent_at_50_and_formats_durations() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-hist-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-hist-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("history.json");

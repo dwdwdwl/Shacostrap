@@ -19,7 +19,7 @@ export global ModsPrefs {
     in-out property <string> custom-font-label: "Default";
     in-out property <string> custom-font-family: "";
     in-out property <[string]> cursor-options: ["Default", "From 2006", "From 2013", "Custom"];
-    in-out property <[string]> shiftlock-options: ["Default", "Muttstrap", "Custom"];
+    in-out property <[string]> shiftlock-options: ["Default", "Shacostrap", "Custom"];
     in-out property <[string]> emoji-options: ["Default", "Catmoji", "Windows 11", "Windows 10", "Windows 8.1"];
 
     in-out property <string> custom-font: "Default";
@@ -590,7 +590,7 @@ export component ModsPage inherits VerticalLayout {
         }
         MRow {
             title: Tr.mod-custom-shiftlock;
-            description: Tr.mod-bundled-muttstrap-change-the-shift;
+            description: Tr.mod-bundled-Shacostrap-change-the-shift;
             VerticalLayout {
                 alignment: center;
                 MPlusButton {
@@ -714,7 +714,7 @@ export component ModsDialog inherits Rectangle {
                 font-weight: 600;
             }
             if ModsPrefs.dialog == "help": Text {
-                text: "Place override files inside %APPDATA%\\Muttstrap\\Mods\\ mirroring Roblox's build folder (e.g. content\\textures\\...).\n\nProtection rules:\n• ClientSettings\\ClientAppSettings.json, AppSettings.xml, .exe, .dll, .lock, .mesh, .bak, README.txt, and .. traversal are always blocked.\n• Original Roblox files are backed up to .muttstrap-mods\\OriginalFiles\\ before overwriting and restored cleanly when removed.\n• Built-in options (Custom Font, Classic Cursor, Custom Shiftlock) override conflicting files in Mods\\ and surface a warning banner.";
+                text: "Place override files inside %APPDATA%\\Shacostrap\\Mods\\ mirroring Roblox's build folder (e.g. content\\textures\\...).\n\nProtection rules:\n• ClientSettings\\ClientAppSettings.json, AppSettings.xml, .exe, .dll, .lock, .mesh, .bak, README.txt, and .. traversal are always blocked.\n• Original Roblox files are backed up to .Shacostrap-mods\\OriginalFiles\\ before overwriting and restored cleanly when removed.\n• Built-in options (Custom Font, Classic Cursor, Custom Shiftlock) override conflicting files in Mods\\ and surface a warning banner.";
                 color: Theme.text-soft;
                 font-size: 12px;
                 wrap: word-wrap;

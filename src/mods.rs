@@ -20,7 +20,7 @@ use std::time::Duration;
 const LOG_CAT: &str = "Mods";
 const MAX_SETTINGS_BYTES: u64 = 256 * 1024;
 const CURSOR_OPTIONS: [&str; 4] = ["Default", "From 2006", "From 2013", "Custom"];
-const SHIFTLOCK_OPTIONS: [&str; 3] = ["Default", "Muttstrap", "Custom"];
+const SHIFTLOCK_OPTIONS: [&str; 3] = ["Default", "Shacostrap", "Custom"];
 const EMOJI_OPTIONS: [&str; 5] = ["Default", "Catmoji", "Windows 11", "Windows 10", "Windows 8.1"];
 const BUILTIN_FONT_PRESETS: [&str; 5] = ["Default", "Minecraft", "Genshin Impact", "Mario", "Squid Game"];
 /// Fonts that ship with Windows 10/11, offered by name in the font picker (files in %WINDIR%\Fonts).
@@ -204,7 +204,7 @@ const ASSET_CURSOR_2006_ARROW: &[u8] = include_bytes!("../assets/builtin_mods/cu
 const ASSET_CURSOR_2006_FAR: &[u8] = include_bytes!("../assets/builtin_mods/cursor_2006_far.png");
 const ASSET_CURSOR_2013_ARROW: &[u8] = include_bytes!("../assets/builtin_mods/cursor_2013_arrow.png");
 const ASSET_CURSOR_2013_FAR: &[u8] = include_bytes!("../assets/builtin_mods/cursor_2013_far.png");
-const ASSET_SHIFTLOCK_MUTTSTRAP: &[u8] = include_bytes!("../assets/builtin_mods/shiftlock_muttstrap.png");
+const ASSET_SHIFTLOCK_Shacostrap: &[u8] = include_bytes!("../assets/builtin_mods/shiftlock_Shacostrap.png");
 const ASSET_CLASSIC_OUCH: &[u8] = include_bytes!("../assets/builtin_mods/classic_ouch.ogg");
 // Bloxstrap's own mod resources (MIT, see THIRD_PARTY_NOTICES.md): old avatar editor place and 2010s character sounds
 const ASSET_OLD_AVATAR_BG: &[u8] = include_bytes!("../assets/builtin_mods/old_avatar_background.rbxl");
@@ -223,7 +223,7 @@ pub fn materialize_bundled_assets(root: &Path) -> io::Result<usize> {
         ("CursorPack/From2006/ArrowFarCursor.png", ASSET_CURSOR_2006_FAR),
         ("CursorPack/From2013/ArrowCursor.png", ASSET_CURSOR_2013_ARROW),
         ("CursorPack/From2013/ArrowFarCursor.png", ASSET_CURSOR_2013_FAR),
-        ("CursorPack/Shiftlock/Muttstrap.png", ASSET_SHIFTLOCK_MUTTSTRAP),
+        ("CursorPack/Shiftlock/Shacostrap.png", ASSET_SHIFTLOCK_Shacostrap),
         ("Sounds/classic_ouch.ogg", ASSET_CLASSIC_OUCH),
         ("Avatar/OldAvatarBackground.rbxl", ASSET_OLD_AVATAR_BG),
         ("Sounds/OldWalk.mp3", ASSET_OLD_WALK),
@@ -255,7 +255,7 @@ pub fn builtin_mods_dir() -> PathBuf {
 const EMOJI_BASE_URL: &str =
     "https://github.com/bloxstraplabs/rbxcustom-fontemojis/releases/download/my-phone-is-78-percent/";
 const EMOJI_MAX_BYTES: u64 = 8 * 1024 * 1024;
-const EMOJI_USER_AGENT: &str = concat!("Muttstrap/", env!("CARGO_PKG_VERSION"));
+const EMOJI_USER_AGENT: &str = concat!("Shacostrap/", env!("CARGO_PKG_VERSION"));
 /// (option, file in `BuiltInMods\Emoji`, release asset, SHA-256)
 const EMOJI_FONTS: [(&str, &str, &str, &str); 4] = [
     ("catmoji", "Catmoji.ttf", "Catmoji.ttf", "58d781ff4800ab10144a6fc0bb30479881f5048ecd57196148c9ab791fdab622"),
@@ -307,7 +307,7 @@ pub fn ensure_emoji_font(builtin_root: &Path, option: &str) -> Result<(), String
 }
 
 pub fn state_dir(build_dir: &Path) -> PathBuf {
-    build_dir.join(".muttstrap-mods")
+    build_dir.join(".Shacostrap-mods")
 }
 
 pub fn manifest_path(build_dir: &Path) -> PathBuf {
@@ -407,7 +407,7 @@ pub fn is_forbidden_mod_target(raw: &str) -> bool {
     }
     let joined = segments.join("/");
     let file_name = segments.last().map(String::as_str).unwrap_or("");
-    if segments[0] == ".muttstrap-mods" {
+    if segments[0] == ".Shacostrap-mods" {
         return true;
     }
     if joined == "clientsettings/clientappsettings.json" || file_name == "clientappsettings.json" {
@@ -580,7 +580,7 @@ pub fn is_valid_png(bytes: &[u8]) -> bool {
     bytes.starts_with(b"\x89PNG\r\n\x1a\n") && image::load_from_memory(bytes).is_ok()
 }
 
-/// Imports a custom shiftlock PNG into `%APPDATA%\Muttstrap\CursorPack\CustomShiftlock.png`.
+/// Imports a custom shiftlock PNG into `%APPDATA%\Shacostrap\CursorPack\CustomShiftlock.png`.
 pub fn import_custom_shiftlock(src: &Path, pack_dir: &Path) -> Result<PathBuf, String> {
     let bytes = fs::read(src).map_err(|e| format!("Cannot read {}: {e}", src.display()))?;
     if !is_valid_png(&bytes) {
@@ -617,7 +617,7 @@ fn builtin_cursor_png(style: &str, far: bool) -> Vec<u8> {
 
 /// Returns embedded 32x32 shiftlock crosshair PNG bytes.
 fn builtin_shiftlock_png() -> Vec<u8> {
-    ASSET_SHIFTLOCK_MUTTSTRAP.to_vec()
+    ASSET_SHIFTLOCK_Shacostrap.to_vec()
 }
 
 fn has_font_ext(path: &Path) -> bool {
@@ -1023,7 +1023,7 @@ pub fn restore_mods(build_dir: &Path) -> Result<usize, String> {
     Ok(restored)
 }
 
-/// Syncs a custom mods root (e.g. `%APPDATA%\Muttstrap\StudioMods\`) into a target build folder.
+/// Syncs a custom mods root (e.g. `%APPDATA%\Shacostrap\StudioMods\`) into a target build folder.
 pub fn sync_custom_dir(custom_mods_root: &Path, build_dir: &Path) -> Result<ModSyncReport, String> {
     sync_mods(build_dir, custom_mods_root, &cursor_pack_dir(), &ModsSettings::default())
 }
@@ -1071,7 +1071,7 @@ pub fn load_for_overlay() -> Option<ModsSettings> {
     p.is_file().then(|| load_settings(&p))
 }
 
-/// Discovers installed `.ttf`/`.otf` fonts in `%APPDATA%\Muttstrap\Mods` and Windows Fonts for the font picker.
+/// Discovers installed `.ttf`/`.otf` fonts in `%APPDATA%\Shacostrap\Mods` and Windows Fonts for the font picker.
 pub fn available_font_candidates(mods_root: &Path) -> Vec<String> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
@@ -1389,7 +1389,7 @@ mod tests {
 
     #[test]
     fn custom_cursor_import_writes_both_cursors_and_rejects_non_png() {
-        let root = std::env::temp_dir().join(format!("muttstrap-cursor-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("Shacostrap-cursor-{}", std::process::id()));
         let src = root.join("mine.png");
         fs::create_dir_all(&root).unwrap();
         fs::write(&src, ASSET_CURSOR_2013_ARROW).unwrap();
@@ -1403,7 +1403,7 @@ mod tests {
     }
 
     fn temp(name: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("muttstrap-mods-{name}-{}", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-mods-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&p);
         fs::create_dir_all(&p).unwrap();
         p
@@ -1423,14 +1423,14 @@ mod tests {
             "content/test.lock",
             "content/test.mesh",
             "content/test.bak",
-            "content/file.muttstrap.bak",
+            "content/file.Shacostrap.bak",
             "README.txt",
             ".legacy-mods-migrated",
             "../evil.png",
             r"sub\..\..\evil.png",
             r"C:\Windows\System32\calc.exe",
             "/etc/passwd",
-            ".muttstrap-mods/manifest.json",
+            ".Shacostrap-mods/manifest.json",
             "",
         ] {
             assert!(is_forbidden_mod_target(bad), "expected blocked: {bad}");

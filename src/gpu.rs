@@ -1,6 +1,6 @@
 //! GPU profile management:
 //! - HKCU `DirectX\UserGpuPreferences` high-performance GPU preference tracking (`gpuPerfPrefPaths`).
-//! - Pure-Rust NVIDIA `.nip` XML generator (`%APPDATA%\Muttstrap\GpuProfiles\muttstrap-nvidia.nip`).
+//! - Pure-Rust NVIDIA `.nip` XML generator (`%APPDATA%\Shacostrap\GpuProfiles\Shacostrap-nvidia.nip`).
 //! - AMD `LodAdj` registry manager (`--gpu-amd on|off`) with mandatory unreadable-backup recovery guard.
 use crate::log;
 use crate::settings::{self, Settings};
@@ -19,17 +19,17 @@ pub const GPU_PREF_HIGH_PERF: &str = "GpuPreference=2;";
 pub const DISPLAY_CLASS_KEY: &str = r"HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
 pub const UNREADABLE_AMD_BACKUP_ERR: &str = "the existing AMD LOD backup is unreadable; it was kept for recovery";
 
-/// `%APPDATA%\Muttstrap\GpuProfiles`
+/// `%APPDATA%\Shacostrap\GpuProfiles`
 pub fn gpu_profiles_dir() -> PathBuf {
     settings::app_dir().join("GpuProfiles")
 }
 
-/// `%APPDATA%\Muttstrap\GpuProfiles\muttstrap-nvidia.nip`
+/// `%APPDATA%\Shacostrap\GpuProfiles\Shacostrap-nvidia.nip`
 pub fn nvidia_nip_path() -> PathBuf {
-    gpu_profiles_dir().join("muttstrap-nvidia.nip")
+    gpu_profiles_dir().join("Shacostrap-nvidia.nip")
 }
 
-/// `%APPDATA%\Muttstrap\GpuProfiles\amd-lod-backup.json`
+/// `%APPDATA%\Shacostrap\GpuProfiles\amd-lod-backup.json`
 pub fn amd_backup_path() -> PathBuf {
     gpu_profiles_dir().join("amd-lod-backup.json")
 }
@@ -136,7 +136,7 @@ pub fn set_user_gpu_preference(store: &Settings, roblox_exe: Option<&Path>, high
 
 // ---- 2. Pure-Rust NVIDIA `.nip` XML Profile Generator ----
 
-/// Options controlling which NVIDIA driver profile settings are emitted into `muttstrap-nvidia.nip`.
+/// Options controlling which NVIDIA driver profile settings are emitted into `Shacostrap-nvidia.nip`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct NvidiaNipOptions {
     pub max_performance: bool,
@@ -259,8 +259,8 @@ pub fn generate_nvidia_nip_xml(opts: NvidiaNipOptions) -> String {
     xml
 }
 
-/// Writes `muttstrap-nvidia.nip` atomically and optionally invokes a user-installed
-/// `nvidiaProfileInspector.exe` if found in `GpuProfiles\`, `%LOCALAPPDATA%\Muttstrap\`, or `PATH`.
+/// Writes `Shacostrap-nvidia.nip` atomically and optionally invokes a user-installed
+/// `nvidiaProfileInspector.exe` if found in `GpuProfiles\`, `%LOCALAPPDATA%\Shacostrap\`, or `PATH`.
 pub fn export_and_maybe_import_nvidia_nip(opts: NvidiaNipOptions) -> Result<(PathBuf, bool), String> {
     let path = nvidia_nip_path();
     let xml = generate_nvidia_nip_xml(opts);
@@ -646,7 +646,7 @@ mod tests {
 
     #[test]
     fn amd_unreadable_backup_returns_error_and_leaves_corrupt_file_and_registry_intact() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-gpu-corrupt-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-gpu-corrupt-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let backup = dir.join("amd-lod-backup.json");
@@ -671,7 +671,7 @@ mod tests {
 
     #[test]
     fn amd_lod_snapshot_apply_and_exact_restore() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-gpu-amd-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-gpu-amd-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let backup = dir.join("amd-lod-backup.json");
@@ -706,13 +706,13 @@ mod tests {
 
     #[test]
     fn user_gpu_preferences_tracks_and_removes_paths() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-gpu-pref-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-gpu-pref-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let sp = dir.join("settings.json");
         let store = Settings::open(sp.clone());
         let mock = MockGpuReg::default();
-        let exe = PathBuf::from(r"C:\Users\Test\AppData\Local\Muttstrap\version\version-123\RobloxPlayerBeta.exe");
+        let exe = PathBuf::from(r"C:\Users\Test\AppData\Local\Shacostrap\version\version-123\RobloxPlayerBeta.exe");
 
         set_user_gpu_preference_with(&mock, &store, &sp, Some(&exe), true).unwrap();
         let snap = mock.read_value(USER_GPU_PREFS_KEY, &exe.to_string_lossy()).unwrap();

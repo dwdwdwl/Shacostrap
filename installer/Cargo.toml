@@ -1,14 +1,14 @@
 [package]
-name = "muttstrap-setup"
+name = "Shacostrap-setup"
 version = "2.0.1"
 edition = "2021"
 license = "MIT"
 build = "build.rs"
-description = "Lightweight signed web installer for Muttstrap"
-repository = "https://github.com/4anti/Muttstrap"
+description = "Lightweight signed web installer for Shacostrap"
+repository = "https://github.com/4anti/Shacostrap"
 
 [[bin]]
-name = "MuttstrapSetup"
+name = "ShacostrapSetup"
 path = "src/main.rs"
 
 [dependencies]

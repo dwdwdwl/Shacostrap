@@ -175,7 +175,7 @@ pub(crate) fn fetch_public_servers_with(place_id: i64, sort_order: u8, cursor: O
             return Ok(page);
         }
     }
-    let agent = crate::http::build_agent(&url, "Muttstrap/1.0", Duration::from_secs(12), Duration::from_secs(15));
+    let agent = crate::http::build_agent(&url, "Shacostrap/1.0", Duration::from_secs(12), Duration::from_secs(15));
     let mut attempt = 0;
     let resp = loop {
         match agent.get(&url).call() {

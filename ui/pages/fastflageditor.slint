@@ -15,7 +15,7 @@ export struct FlagRow {
     apply-tier: int, // 0 = Available, 1 = Live Only, 2 = Unknown
     shadowed: bool,
     conflict: string,
-    origin: string,  // "" = Muttstrap, "FFM" = FFM-only, "FFM+" = merged FFM won, "LOCAL+" = merged Muttstrap won
+    origin: string,  // "" = Shacostrap, "FFM" = FFM-only, "FFM+" = merged FFM won, "LOCAL+" = merged Shacostrap won
     deletable: bool,
     display-name: string, // compact stripped name when Prefs.compact-flag-names is ON, else canonical name
 }
@@ -38,7 +38,7 @@ export struct ImportDiffRow {
 
 // Editor state shared with src/flag_editor.rs and src/known_flags.rs.
 export global FlagEditor {
-    in-out property <[FlagRow]> all;      // Muttstrap's own editable list, file order
+    in-out property <[FlagRow]> all;      // Shacostrap's own editable list, file order
     in-out property <[FlagRow]> rows;     // visible rows (may include FFM companion flags) filtered by search + filter-mode
     in-out property <string> target-mode: "player"; // "player" | "studio"
     in-out property <string> search;
@@ -758,7 +758,7 @@ export component FlagEditorDialog inherits Rectangle {
                     text: FlagEditor.dialog == "add" ? Tr.btn-add-flag
                         : FlagEditor.dialog == "edit" ? Tr.ffe-edit-flag
                         : FlagEditor.dialog == "import" ? Tr.btn-import-json
-                        : FlagEditor.dialog == "export-merged" ? Tr.ffe-export-merged-json-muttstrap-ffm
+                        : FlagEditor.dialog == "export-merged" ? Tr.ffe-export-merged-json-Shacostrap-ffm
                         : FlagEditor.dialog == "save-preset" ? "Save FastFlags as Preset"
                         : Tr.btn-export-json;
                     color: Theme.text;

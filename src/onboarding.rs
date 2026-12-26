@@ -42,12 +42,12 @@ fn schedule_ffm_notice(app: &AppWindow, store: &Arc<Settings>) {
 }
 
 pub fn wire(app: &AppWindow, store: &Arc<Settings>) {
-    // Dev aid: MUTTSTRAP_DEV_ONBOARDING=1|2 shows that popup at once (for snapshots).
-    if let Some(step) = std::env::var("MUTTSTRAP_DEV_ONBOARDING").ok().and_then(|s| s.parse::<i32>().ok()) {
+    // Dev aid: Shacostrap_DEV_ONBOARDING=1|2 shows that popup at once (for snapshots).
+    if let Some(step) = std::env::var("Shacostrap_DEV_ONBOARDING").ok().and_then(|s| s.parse::<i32>().ok()) {
         open_step(app, step);
         return;
     }
-    if cfg!(test) || std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some() {
+    if cfg!(test) || std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some() {
         return;
     }
     let o = app.global::<OnboardingState>();

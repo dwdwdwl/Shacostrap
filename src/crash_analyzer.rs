@@ -1,4 +1,4 @@
-//! CrashAnalyzer & CrashRules: evaluates Muttstrap's own session logs FIRST in a
+//! CrashAnalyzer & CrashRules: evaluates Shacostrap's own session logs FIRST in a
 //! `[start - 20s, end + 20s]` window, then checks Roblox client logs (1 MiB tail, time-windowed),
 //! returning `Unknown` rather than blaming unrelated healthy sessions.
 
@@ -49,7 +49,7 @@ pub struct AppLogSession {
     pub text: String,
 }
 
-/// Pure rule engine: evaluates Muttstrap session logs FIRST, then Roblox client logs.
+/// Pure rule engine: evaluates Shacostrap session logs FIRST, then Roblox client logs.
 /// Inputs should already be narrowed to the target time window.
 pub fn evaluate(our_sessions: &[AppLogSession], roblox_logs: &[String]) -> CrashVerdict {
     for rule in OUR_RULES {
@@ -85,13 +85,13 @@ const OUR_RULES: &[OursRule] = &[
     OursRule {
         id: "ours/install-deleted",
         matches: matches_deleted_install,
-        message: "Muttstrap was clearing out the Roblox folder while your game was running, so Roblox lost files it needed.\n\nClose Roblox before starting another launch that updates it.",
+        message: "Shacostrap was clearing out the Roblox folder while your game was running, so Roblox lost files it needed.\n\nClose Roblox before starting another launch that updates it.",
         certain: true,
     },
     OursRule {
         id: "ours/install-overwritten",
         matches: matches_overwritten_install,
-        message: "Muttstrap wrote a Roblox update into the folder your game was already running from, which corrupts the running copy.\n\nClose Roblox before letting an update run.",
+        message: "Shacostrap wrote a Roblox update into the folder your game was already running from, which corrupts the running copy.\n\nClose Roblox before letting an update run.",
         certain: true,
     },
     OursRule {
@@ -109,7 +109,7 @@ const OUR_RULES: &[OursRule] = &[
     OursRule {
         id: "ours/layout-backoff",
         matches: matches_layout_backoff,
-        message: "Muttstrap tried to move Roblox's install folder while a client was still running from it, and backed off.\n\nClose every Roblox window before switching version profiles.",
+        message: "Shacostrap tried to move Roblox's install folder while a client was still running from it, and backed off.\n\nClose every Roblox window before switching version profiles.",
         certain: false,
     },
 ];
@@ -148,7 +148,7 @@ fn matches_overwritten_install(s: &AppLogSession) -> bool {
 }
 
 fn matches_killed_clients(s: &AppLogSession) -> bool {
-    // Matches Muttstrap ("Closed 1 running Roblox process(es).", "Closed older Roblox process 1234.")
+    // Matches Shacostrap ("Closed 1 running Roblox process(es).", "Closed older Roblox process 1234.")
     // and ExploitStrap ("[Bootstrapper::KillRobloxInstances] Killed 1 Roblox process(es)").
     has_ci_prefix_digits_suffix(&s.text, "Closed ", " running Roblox process")
         || has_ci_prefix_digits_suffix(&s.text, "Closed older Roblox process ", "")
@@ -552,7 +552,7 @@ pub fn analyze_with(
     evaluate(&our_sessions, &roblox_logs)
 }
 
-/// Runs crash analysis for the recent window using Muttstrap's live session + Roblox logs.
+/// Runs crash analysis for the recent window using Shacostrap's live session + Roblox logs.
 pub fn analyze_default() -> CrashVerdict {
     let app_logs = settings::app_dir().join("logs");
     let rbx_logs = std::env::var_os("LOCALAPPDATA")
@@ -703,7 +703,7 @@ partial leading line\n\
 
     #[test]
     fn scoped_watched_client_log_ignores_other_noisy_roblox_logs() {
-        let base = std::env::temp_dir().join(format!("muttstrap-crash-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("Shacostrap-crash-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let rbx_dir = base.join("rbx_logs");
         fs::create_dir_all(&rbx_dir).unwrap();

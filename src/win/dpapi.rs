@@ -9,8 +9,8 @@ use windows_sys::Win32::Security::Cryptography::{
     CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
 };
 
-/// Scope entropy bound into Muttstrap's v1 `accounts.json` DPAPI blobs.
-pub const ACCOUNT_ENTROPY: &[u8] = b"Muttstrap.Accounts.v1";
+/// Scope entropy bound into Shacostrap's v1 `accounts.json` DPAPI blobs.
+pub const ACCOUNT_ENTROPY: &[u8] = b"Shacostrap.Accounts.v1";
 
 /// RAII guard that releases a Win32 `LocalAlloc`-allocated buffer returned by DPAPI.
 struct LocalMem(*mut u8);

@@ -1,4 +1,4 @@
-//! FastFlag Editor page: the user's own list in `%APPDATA%\Muttstrap\fastflags.json`.
+//! FastFlag Editor page: the user's own list in `%APPDATA%\Shacostrap\fastflags.json`.
 //! Edits stay in the UI until the footer Save (or Delete all / Preset apply), which writes the list
 //! in lockstep with the active `FastFlagProfiles\<profile_id>.json` and `ClientAppSettings.json`.
 use crate::fastflags::{self, CatalogLookup, PrefixChange};
@@ -24,7 +24,7 @@ const FLOAT_PREFIXES: [&str; 2] = ["FFloat", "DFFloat"];
 const LOAD_ERROR: &str = "fastflags.json could not be read. Save keeps the old file as fastflags.json.bak.";
 const MAX_IMPORT_FILE_BYTES: u64 = 4 * 1024 * 1024;
 
-/// fastflags.json bytes as Muttstrap last read or wrote them (None = missing or unreadable).
+/// fastflags.json bytes as Shacostrap last read or wrote them (None = missing or unreadable).
 /// Save backs up any file that differs, so hand edits made while the app is open are never lost.
 static KNOWN: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 /// Stashed Player editor buffer while the user inspects/edits the isolated Studio buffer.
@@ -157,7 +157,7 @@ pub fn filter<'a>(list: &'a List, query: &str) -> Vec<&'a (String, String)> {
         .collect()
 }
 
-/// Writes fastflags.json. A file that differs from `known` (what Muttstrap last read or wrote: hand-edited,
+/// Writes fastflags.json. A file that differs from `known` (what Shacostrap last read or wrote: hand-edited,
 /// broken, unreadable) is copied to `.bak` first; when that copy fails nothing is overwritten.
 pub fn write_user_flags(path: &Path, json: &str, known: Option<&[u8]>) -> io::Result<()> {
     match fs::read(path) {
@@ -184,7 +184,7 @@ pub fn save_synced_in(
 }
 
 /// Save's write of the editor list (worker thread); remembers the bytes so the next Save can tell
-/// whether the file was changed outside Muttstrap, and keeps the active version profile in lockstep.
+/// whether the file was changed outside Shacostrap, and keeps the active version profile in lockstep.
 pub fn save(json: &str) -> io::Result<()> {
     let mut known = KNOWN.lock().unwrap_or_else(|p| p.into_inner());
     write_user_flags(&fastflags::user_flags_path(), json, known.as_deref())?;
@@ -213,7 +213,7 @@ fn display_name_for(name: &str, compact: bool) -> String {
     }
 }
 
-/// Builds pretty JSON combining Muttstrap's list with enabled FFM flags per `mode`,
+/// Builds pretty JSON combining Shacostrap's list with enabled FFM flags per `mode`,
 /// with optional prefix stripping.
 pub fn export_merged_json_with_options(
     list: &List,
@@ -233,7 +233,7 @@ pub fn export_merged_json_with_options(
     to_json_with_options(&out, strip_prefixes)
 }
 
-/// Builds pretty JSON combining Muttstrap's list with enabled FFM flags per `mode`.
+/// Builds pretty JSON combining Shacostrap's list with enabled FFM flags per `mode`.
 #[cfg_attr(not(test), allow(dead_code))]
 pub fn export_merged_json(
     list: &List,
@@ -243,7 +243,7 @@ pub fn export_merged_json(
     export_merged_json_with_options(list, ffm_entries, mode, false)
 }
 
-/// Builds visible `FlagRow` items combining Muttstrap's inspected rows with FFM companion rows.
+/// Builds visible `FlagRow` items combining Shacostrap's inspected rows with FFM companion rows.
 /// FFM-only rows get `origin = "FFM"` and `deletable = false` (never mutating `~/.FFlagManager`).
 #[cfg_attr(not(test), allow(dead_code))]
 pub fn build_display_rows_with_ffm(
@@ -300,7 +300,7 @@ pub fn build_display_rows_with_ffm_opts(
                         conflict = format!("FFM Wins active (FFM value: {})", fe.value);
                     }
                 }
-                FlagMergeMode::MuttstrapWins => {
+                FlagMergeMode::ShacostrapWins => {
                     origin = "LOCAL+".into();
                 }
                 FlagMergeMode::Off => {}
@@ -351,7 +351,7 @@ pub fn build_display_rows_with_ffm_opts(
                 known: allowed,
                 apply_tier,
                 shadowed: false,
-                conflict: "Managed by FFM — edit to save a local Muttstrap override".into(),
+                conflict: "Managed by FFM — edit to save a local Shacostrap override".into(),
                 origin: "FFM".into(),
                 deletable: false,
                 display_name: display_name_for(&e.name, compact_names).into(),
@@ -893,7 +893,7 @@ pub fn wire(app: &AppWindow, store: &Arc<Settings>) {
 
             if store_c.switch(settings::PRIMARY_INJECTOR_FFM) {
                 e.set_clear_notice(
-                    "Cleared Muttstrap flags. FFM is your primary injector — clear flags in FFM too if needed.".into(),
+                    "Cleared Shacostrap flags. FFM is your primary injector — clear flags in FFM too if needed.".into(),
                 );
                 let _ = crate::ffm_bridge::maybe_prompt_conflict(&a, &store_c, "Delete all FastFlags");
                 return;
@@ -1088,7 +1088,7 @@ mod tests {
 
     #[test]
     fn flag_editor_player_and_studio_buffers_stay_isolated() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-fe-iso-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-fe-iso-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let player_p = dir.join("fastflags.json");
@@ -1211,7 +1211,7 @@ mod tests {
 
     #[test]
     fn writer_backs_up_any_file_it_did_not_load() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-editor-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-editor-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let (p, bak) = (dir.join("fastflags.json"), dir.join("fastflags.json.bak"));
         write_user_flags(&p, "{}", None).unwrap();
@@ -1222,7 +1222,7 @@ mod tests {
         assert_eq!(fs::read_to_string(&p).unwrap(), "{\"A\": 1}");
         fs::remove_file(&bak).unwrap();
         write_user_flags(&p, "{\"A\": 2}", Some(b"{\"A\": 1}")).unwrap();
-        assert!(!bak.exists(), "the file Muttstrap loaded needs no backup");
+        assert!(!bak.exists(), "the file Shacostrap loaded needs no backup");
         fs::write(&p, "{\"B\": 1}").unwrap(); // valid, but hand-edited after load
         write_user_flags(&p, "{\"A\": 3}", Some(b"{\"A\": 2}")).unwrap();
         assert_eq!(fs::read_to_string(&bak).unwrap(), "{\"B\": 1}", "hand edits are kept");
@@ -1231,7 +1231,7 @@ mod tests {
 
     #[test]
     fn save_synced_in_writes_fastflags_and_active_profile_in_lockstep() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-sync-lockstep-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-sync-lockstep-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
@@ -1253,7 +1253,7 @@ mod tests {
     fn ui_edits_mark_dirty_and_count_follows() {
         i_slint_backend_testing::init_no_event_loop();
         let app = AppWindow::new().unwrap();
-        let p = std::env::temp_dir().join(format!("muttstrap-editor-s-{}.json", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-editor-s-{}.json", std::process::id()));
         fs::write(&p, r#"{"forceLiveClientChannelEnabled":false,"fastFlagSettings":{"FFSFasterSpeedPhysicsToggle":false}}"#).unwrap();
         let store = Arc::new(Settings::open(p.clone()));
         let e = app.global::<FlagEditor>();
@@ -1301,7 +1301,7 @@ mod tests {
         use slint::Model;
         i_slint_backend_testing::init_no_event_loop();
         let app = AppWindow::new().unwrap();
-        let p = std::env::temp_dir().join(format!("muttstrap-editor-kf-{}.json", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-editor-kf-{}.json", std::process::id()));
         fs::write(&p, r#"{"forceLiveClientChannelEnabled":true}"#).unwrap();
         let store = Arc::new(Settings::open(p.clone()));
         let e = app.global::<FlagEditor>();
@@ -1330,7 +1330,7 @@ mod tests {
     #[test]
     fn flag_editor_tags_ffm_rows_non_deletable_and_supports_export_merged() {
         use crate::ffm_bridge::{FfmFlagEntry, FlagMergeMode};
-        let store = Settings::open(std::env::temp_dir().join("muttstrap_fe_ffm_nonexistent.json"));
+        let store = Settings::open(std::env::temp_dir().join("Shacostrap_fe_ffm_nonexistent.json"));
         let local: List = vec![("FFlagShared".into(), "False".into()), ("FIntLocal".into(), "4".into())];
         let inspected = crate::known_flags::inspect_conflicts(&local, &store, None, None);
         let ffm = vec![
@@ -1361,7 +1361,7 @@ mod tests {
     fn ui_troubleshooter_and_renderer_fix_button_work() {
         i_slint_backend_testing::init_no_event_loop();
         let app = AppWindow::new().unwrap();
-        let p = std::env::temp_dir().join(format!("muttstrap-editor-ts-{}.json", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-editor-ts-{}.json", std::process::id()));
         fs::write(&p, r#"{"forceLiveClientChannelEnabled":false}"#).unwrap();
         let store = Arc::new(Settings::open(p.clone()));
         let e = app.global::<FlagEditor>();

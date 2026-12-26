@@ -1,5 +1,5 @@
 //! Runtime log: the last lines in memory for the Console page, and every line appended to
-//! `%TEMP%\Muttstrap_runtime.log` as `HH:mm:ss [Category] message` (as Masterstrap's runtime log).
+//! `%TEMP%\Shacostrap_runtime.log` as `HH:mm:ss [Category] message` (as Masterstrap's runtime log).
 //! Every line is scrubbed via `crate::scrubber::scrub` before storage or display.
 use crate::crash_analyzer::{self, Fault};
 use crate::health_check::{self, CheckStatus};
@@ -68,7 +68,7 @@ pub fn utc_snapshot() -> Vec<(i64, String)> {
 }
 
 pub fn log_path() -> std::path::PathBuf {
-    std::env::temp_dir().join("Muttstrap_runtime.log")
+    std::env::temp_dir().join("Shacostrap_runtime.log")
 }
 
 fn format_line(h: u16, m: u16, s: u16, category: &str, message: &str) -> String {
@@ -666,7 +666,7 @@ pub fn wire(app: &AppWindow, store: &Arc<Settings>) {
                 let verdict = crash_analyzer::analyze_default();
                 let report_text = match verdict.fault {
                     Fault::Ours => format!(
-                        "Fault: Muttstrap ({}){}\n\n{}",
+                        "Fault: Shacostrap ({}){}\n\n{}",
                         verdict.rule_id,
                         if verdict.certain { "" } else { " (possible)" },
                         verdict.message
@@ -676,7 +676,7 @@ pub fn wire(app: &AppWindow, store: &Arc<Settings>) {
                         verdict.rule_id, verdict.message
                     ),
                     Fault::Unknown => {
-                        "Verdict: Unknown (none)\n\nNo known crash signature was detected in recent Muttstrap or Roblox logs.".into()
+                        "Verdict: Unknown (none)\n\nNo known crash signature was detected in recent Shacostrap or Roblox logs.".into()
                     }
                 };
                 let status_label = match verdict.fault {
@@ -756,7 +756,7 @@ mod tests {
     fn log_line_scrubs_secrets_and_console_buttons_work() {
         i_slint_backend_testing::init_no_event_loop();
         let app = AppWindow::new().unwrap();
-        let dir = std::env::temp_dir().join(format!("muttstrap-console-ui-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-console-ui-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let store = Arc::new(Settings::open(dir.join("settings.json")));

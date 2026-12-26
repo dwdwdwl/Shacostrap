@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex};
 pub const FIRST_CUSTOM_INDEX: usize = macro_engine::GAME_IDS.len();
 pub const MODES: [&str; 3] = ["Once", "Hold", "Toggle"];
 const MAX_IMAGE_BYTES: u64 = 4 * 1024 * 1024;
-const EXPORT_KIND: &str = "muttstrap-macro";
+const EXPORT_KIND: &str = "Shacostrap-macro";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -79,7 +79,7 @@ pub fn validate_action(a: &CustomAction) -> Result<(), String> {
     match macro_engine::parse_hotkey(&a.hotkey) {
         Some(h) if !macro_engine::is_mouse_vk(h.vk) => {}
         Some(_) => return Err("Hotkeys must be keyboard keys (mouse buttons are not allowed).".into()),
-        None => return Err(format!("'{}' is not a key Muttstrap knows. Try F, Q, F6, Space or Ctrl+E.", a.hotkey.trim())),
+        None => return Err(format!("'{}' is not a key Shacostrap knows. Try F, Q, F6, Space or Ctrl+E.", a.hotkey.trim())),
     }
     let ops = macro_engine::parse_script(&a.script)?;
     if ops.is_empty() {
@@ -101,7 +101,7 @@ pub fn import_json(text: &str, taken: &[CustomMacro]) -> Result<CustomMacro, Str
     let mut m = serde_json::from_str::<ExportFile>(text)
         .map(|f| f.mac)
         .or_else(|_| serde_json::from_str::<CustomMacro>(text))
-        .map_err(|_| "That file is not a Muttstrap macro export.".to_string())?;
+        .map_err(|_| "That file is not a Shacostrap macro export.".to_string())?;
     m.name = m.name.trim().chars().take(40).collect();
     if m.name.is_empty() {
         m.name = "Imported macro".into();
@@ -122,7 +122,7 @@ fn image_dir() -> PathBuf {
     crate::settings::app_dir().join("macro-images")
 }
 
-/// Validates a PNG/JPG/WEBP and copies it into %APPDATA%\Muttstrap\macro-images; returns the stored path.
+/// Validates a PNG/JPG/WEBP and copies it into %APPDATA%\Shacostrap\macro-images; returns the stored path.
 pub fn import_image(src: &Path, macro_id: &str) -> Result<PathBuf, String> {
     let ext = src.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).unwrap_or_default();
     let ext = match ext.as_str() {
@@ -393,7 +393,7 @@ pub fn wire(app: &AppWindow, st: State) {
             let json = export_json(&m);
             let copied = crate::win::tray::copy_clipboard_text(&json);
             let file = format!("{}.muttmacro.json", slug(&m.name));
-            let msg = match crate::win::file_dialog::save_file("Export macro", "Muttstrap macro (*.json)\0*.json\0", &file, "json") {
+            let msg = match crate::win::file_dialog::save_file("Export macro", "Shacostrap macro (*.json)\0*.json\0", &file, "json") {
                 Some(path) => match crate::settings::write_atomic(Path::new(&path), json.as_bytes()) {
                     Ok(()) => format!("Exported '{}' (without its picture) to {path}.", m.name),
                     Err(e) => format!("Could not write the file: {e}"),
@@ -408,7 +408,7 @@ pub fn wire(app: &AppWindow, st: State) {
         let (weak, st) = (app.as_weak(), st.clone());
         ui.on_import_custom(move || {
             let Some(app) = weak.upgrade() else { return };
-            let Some(path) = crate::win::file_dialog::pick_file("Import a macro", "Muttstrap macro (*.json)\0*.json\0") else {
+            let Some(path) = crate::win::file_dialog::pick_file("Import a macro", "Shacostrap macro (*.json)\0*.json\0") else {
                 return;
             };
             let text = match std::fs::read_to_string(&path) {

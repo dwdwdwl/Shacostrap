@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn setting_roundtrip_uses_enable_stream_mode_key() {
-        let p = std::env::temp_dir().join(format!("muttstrap-stream-{}.json", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-stream-{}.json", std::process::id()));
         let _ = fs::remove_file(&p);
         let s = Settings::open(p.clone());
         assert!(!is_active(&s));

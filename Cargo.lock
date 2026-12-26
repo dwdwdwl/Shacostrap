@@ -3,6 +3,28 @@
 version = 4
 
 [[package]]
+name = "Shacostrap"
+version = "1.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "ed25519-dalek",
+ "flate2",
+ "i-slint-backend-testing",
+ "image",
+ "md-5",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "sha2",
+ "slint",
+ "slint-build",
+ "ureq",
+ "windows",
+ "windows-sys 0.61.2",
+ "zip",
+]
+
+[[package]]
 name = "ab_glyph"
 version = "0.2.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2864,28 +2886,6 @@ dependencies = [
  "png",
  "thiserror 2.0.21",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "muttstrap"
-version = "2.0.1"
-dependencies = [
- "base64 0.22.1",
- "ed25519-dalek",
- "flate2",
- "i-slint-backend-testing",
- "image",
- "md-5",
- "roxmltree",
- "serde",
- "serde_json",
- "sha2",
- "slint",
- "slint-build",
- "ureq",
- "windows",
- "windows-sys 0.61.2",
- "zip",
 ]
 
 [[package]]

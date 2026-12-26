@@ -333,8 +333,8 @@ pub fn wire(app: &AppWindow, store: &Arc<Settings>) {
     ACTIVE_EDITOR.with(|slot| *slot.borrow_mut() = Some(st.clone()));
     let p = app.global::<PresetFlagsPrefs>();
     p.set_scope_options(ModelRc::from(Rc::new(VecModel::from(scope_options()))));
-    // Dev aid: MUTTSTRAP_DEV_PRESET_TAB=0|1|2 opens that Flag Presets tab (2 = Imported, scanned now) for snapshots.
-    if let Some(tab) = std::env::var("MUTTSTRAP_DEV_PRESET_TAB").ok().and_then(|s| s.parse::<i32>().ok()) {
+    // Dev aid: Shacostrap_DEV_PRESET_TAB=0|1|2 opens that Flag Presets tab (2 = Imported, scanned now) for snapshots.
+    if let Some(tab) = std::env::var("Shacostrap_DEV_PRESET_TAB").ok().and_then(|s| s.parse::<i32>().ok()) {
         p.set_list_tab(tab);
         if tab == 2 {
             crate::imported_sets::show(app, crate::imported_sets::collect());
@@ -770,7 +770,7 @@ mod tests {
         assert!(p.flags.is_empty());
         assert!(p.disabled.is_empty());
 
-        let dir = std::env::temp_dir().join(format!("muttstrap-pe-dirty-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-pe-dirty-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let presets_path = dir.join("user-presets.json");

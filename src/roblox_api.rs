@@ -76,7 +76,7 @@ impl DecodedImage {
     }
 }
 
-const HOME_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Muttstrap/1.0";
+const HOME_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Shacostrap/1.0";
 
 fn public_agent() -> ureq::Agent {
     crate::http::build_agent(
@@ -454,7 +454,7 @@ pub fn resolve_game_query(query: &str) -> Result<GameDetails, String> {
         (pid, uid, String::new())
     } else {
         let search_url = format!(
-            "https://apis.roblox.com/search-api/omni-search?searchQuery={}&pageType=all&sessionId=muttstrap",
+            "https://apis.roblox.com/search-api/omni-search?searchQuery={}&pageType=all&sessionId=Shacostrap",
             links::encode(q)
         );
         let s_val = get_public_json(&search_url)?;
@@ -734,7 +734,7 @@ const DEFAULT_GAME_KEY: &str = "homeDefaultGame";
 const DEFAULT_GAME: &str = "10449761463";
 
 pub fn wire_home(app: &AppWindow, store: &Arc<Settings>) {
-    let auto_fetch = std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none();
+    let auto_fetch = std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none();
     // Join Game opens on the saved default game (set before wiring: the first resolve reads game-id)
     let hs = app.global::<HomeState>();
     let default_game = store.get_str(DEFAULT_GAME_KEY, DEFAULT_GAME);
@@ -1077,7 +1077,7 @@ fn wire_home_inner(
         });
     }
 
-    // 9b. 1-click Play on a Continue Playing / Popular game tile (works without Muttstrap login!)
+    // 9b. 1-click Play on a Continue Playing / Popular game tile (works without Shacostrap login!)
     {
         let weak = app.as_weak();
         let rt = rt.clone();
@@ -1124,7 +1124,7 @@ fn wire_home_inner(
                     });
                 });
             } else {
-                // Launches via standard roblox://experiences/start?placeId=<pid> without requiring Muttstrap login
+                // Launches via standard roblox://experiences/start?placeId=<pid> without requiring Shacostrap login
                 hs.set_server_status(format!("Launching place {pid}...").into());
                 hs.set_server_status_error(false);
                 a.invoke_join_game(pid.to_string().into(), "".into());
@@ -2043,7 +2043,7 @@ mod tests {
     use super::*;
 
     fn tmp_dir(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("muttstrap-home-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("Shacostrap-home-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
@@ -2137,7 +2137,7 @@ mod tests {
         hs.invoke_pick_server("job-12345678-abcd".into());
         assert_eq!(hs.get_server_id().as_str(), "job-12345678-abcd");
 
-        // 1-click Play on a game tile works with zero Muttstrap accounts logged in
+        // 1-click Play on a game tile works with zero Shacostrap accounts logged in
         let launched = Arc::new(Mutex::new(None::<(String, String)>));
         let launched_c = launched.clone();
         app.on_join_game(move |place, server| {
@@ -2147,7 +2147,7 @@ mod tests {
         assert_eq!(
             *launched.lock().unwrap(),
             Some(("2753915549".into(), "".into())),
-            "play-game-tile must launch directly without requiring Muttstrap login"
+            "play-game-tile must launch directly without requiring Shacostrap login"
         );
         let _ = fs::remove_dir_all(&dir);
     }

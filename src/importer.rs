@@ -21,7 +21,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub const MUTTSTRAP_ACCOUNT_ENTROPY: &[u8] = b"Muttstrap.Accounts.v1";
+pub const Shacostrap_ACCOUNT_ENTROPY: &[u8] = b"Shacostrap.Accounts.v1";
 pub const EXPLOITSTRAP_ACCOUNT_ENTROPY: &[u8] = b"ExploitStrap.Accounts.v1";
 
 const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
@@ -392,12 +392,12 @@ pub fn detect_custom_source(path: &Path) -> Option<DetectedSource> {
 
 /// Returns detected sources on first run (`settings.json` absent), else an empty list.
 pub fn should_offer_first_run_with_home(
-    muttstrap_app_dir: &Path,
+    Shacostrap_app_dir: &Path,
     local_appdata: &Path,
     roaming_appdata: &Path,
     user_home: Option<&Path>,
 ) -> Vec<DetectedSource> {
-    if muttstrap_app_dir.join("settings.json").exists() {
+    if Shacostrap_app_dir.join("settings.json").exists() {
         return Vec::new();
     }
     detect_sources_with_home(local_appdata, roaming_appdata, user_home)
@@ -406,11 +406,11 @@ pub fn should_offer_first_run_with_home(
 /// Returns detected sources on first run (`settings.json` absent), else an empty list.
 #[cfg(test)]
 pub fn should_offer_first_run(
-    muttstrap_app_dir: &Path,
+    Shacostrap_app_dir: &Path,
     local_appdata: &Path,
     roaming_appdata: &Path,
 ) -> Vec<DetectedSource> {
-    should_offer_first_run_with_home(muttstrap_app_dir, local_appdata, roaming_appdata, None)
+    should_offer_first_run_with_home(Shacostrap_app_dir, local_appdata, roaming_appdata, None)
 }
 
 pub fn detect_sources_env() -> Vec<DetectedSource> {
@@ -929,7 +929,7 @@ fn win32_dpapi_unprotect(ciphertext: &[u8], entropy: Option<&[u8]>) -> Result<Ve
     Ok(result)
 }
 
-/// Executes the import into `dest_app_dir` (`%APPDATA%\Muttstrap` in production, temp dir in tests).
+/// Executes the import into `dest_app_dir` (`%APPDATA%\Shacostrap` in production, temp dir in tests).
 pub fn execute_import(
     source: &DetectedSource,
     selection: &ImportSelection,
@@ -1266,7 +1266,7 @@ fn read_existing_object_strict(path: &Path, label: &str) -> Result<Map<String, V
     }
 }
 
-/// ExploitStrap's `WindowTilingLayout` (enum name or its index) as a Muttstrap tile layout label.
+/// ExploitStrap's `WindowTilingLayout` (enum name or its index) as a Shacostrap tile layout label.
 fn exploitstrap_tile_layout(raw: Option<&Value>) -> &'static str {
     // ExploitStrap enum order: Auto, Grid2x2, Grid3x3, Grid1x2, Grid2x1, Grid1x3, Grid3x1
     const BY_INDEX: [&str; 7] = ["Auto", "2x2", "3x3", "1x2", "2x1", "1x3", "3x1"];
@@ -1301,7 +1301,7 @@ fn map_settings_object(kind: SourceKind, src: &Map<String, Value>, out: &mut Map
     copy_bool("MultiInstanceEnabled", "multiInstanceEnabled", out);
     copy_bool("EnablePrivacyMode", "enablePrivacyMode", out);
     copy_bool("EnableStreamMode", "enableStreamMode", out);
-    // ExploitStrap keeps tiling as on/off + layout; Muttstrap stores only the layout (empty = off).
+    // ExploitStrap keeps tiling as on/off + layout; Shacostrap stores only the layout (empty = off).
     copy_bool("ConfirmLaunches", "confirmLaunches", out);
     copy_bool("BackgroundUpdatesEnabled", "backgroundUpdatesEnabled", out);
     if src.get("WindowTilingEnabled").and_then(Value::as_bool) == Some(true) {
@@ -1697,14 +1697,14 @@ fn import_version_profiles(
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-struct MuttstrapAccountInner {
+struct ShacostrapAccountInner {
     selected: i64,
-    accounts: Vec<MuttstrapAccountEntry>,
+    accounts: Vec<ShacostrapAccountEntry>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-struct MuttstrapAccountEntry {
+struct ShacostrapAccountEntry {
     id: i64,
     name: String,
     display: String,
@@ -1720,7 +1720,7 @@ fn import_accounts(
     dpapi: &dyn DpapiCodec,
     report: &mut ImportReport,
 ) -> Result<(), String> {
-    let mut incoming: Vec<MuttstrapAccountEntry> = Vec::new();
+    let mut incoming: Vec<ShacostrapAccountEntry> = Vec::new();
     let mut incoming_selected: i64 = 0;
 
     let candidate_files: Vec<PathBuf> = if source.root.is_file() {
@@ -1734,10 +1734,10 @@ fn import_accounts(
 
     for path in candidate_files {
         let Some(obj) = read_json_object(&path) else { continue };
-        // MasterStrap / Muttstrap envelope: {"data": "..."} or {"version": 1, "data": "..."}
+        // MasterStrap / Shacostrap envelope: {"data": "..."} or {"version": 1, "data": "..."}
         if let Some(b64) = obj.get("data").and_then(Value::as_str) {
             let entropy = if obj.get("version").and_then(Value::as_i64) == Some(1) {
-                Some(MUTTSTRAP_ACCOUNT_ENTROPY)
+                Some(Shacostrap_ACCOUNT_ENTROPY)
             } else {
                 None
             };
@@ -1746,7 +1746,7 @@ fn import_accounts(
                 .or_else(|_| dpapi.unprotect(b64, None));
             match dec {
                 Ok(bytes) => {
-                    if let Ok(inner) = serde_json::from_slice::<MuttstrapAccountInner>(&bytes) {
+                    if let Ok(inner) = serde_json::from_slice::<ShacostrapAccountInner>(&bytes) {
                         if incoming_selected == 0 {
                             incoming_selected = inner.selected;
                         }
@@ -1808,7 +1808,7 @@ fn import_accounts(
                             .and_then(Value::as_str)
                             .filter(|s| !s.is_empty())
                             .map(str::to_owned);
-                        incoming.push(MuttstrapAccountEntry {
+                        incoming.push(ShacostrapAccountEntry {
                             id,
                             name,
                             display,
@@ -1831,7 +1831,7 @@ fn import_accounts(
 
     let dest_path = dest_app_dir.join("accounts.json");
     let mut store_inner = if mode == ImportMode::Replace || !dest_path.exists() {
-        MuttstrapAccountInner::default()
+        ShacostrapAccountInner::default()
     } else {
         let obj = read_existing_object_strict(&dest_path, "accounts.json")?;
         let b64 = obj
@@ -1839,14 +1839,14 @@ fn import_accounts(
             .and_then(Value::as_str)
             .ok_or_else(|| "Existing accounts.json is unreadable; left untouched.".to_string())?;
         let entropy = if obj.get("version").and_then(Value::as_i64) == Some(1) {
-            Some(MUTTSTRAP_ACCOUNT_ENTROPY)
+            Some(Shacostrap_ACCOUNT_ENTROPY)
         } else {
             None
         };
         let bytes = dpapi
             .unprotect(b64, entropy)
             .map_err(|_| "Existing accounts.json could not be decrypted; left untouched.".to_string())?;
-        serde_json::from_slice::<MuttstrapAccountInner>(&bytes)
+        serde_json::from_slice::<ShacostrapAccountInner>(&bytes)
             .map_err(|_| "Existing accounts.json inner payload is corrupt; left untouched.".to_string())?
     };
 
@@ -1879,7 +1879,7 @@ fn import_accounts(
     }
 
     let inner_bytes = serde_json::to_vec(&store_inner).map_err(|e| e.to_string())?;
-    let protected_b64 = dpapi.protect(&inner_bytes, Some(MUTTSTRAP_ACCOUNT_ENTROPY))?;
+    let protected_b64 = dpapi.protect(&inner_bytes, Some(Shacostrap_ACCOUNT_ENTROPY))?;
     let envelope = serde_json::json!({
         "version": 1,
         "data": protected_b64,
@@ -2061,7 +2061,7 @@ pub fn wire_settings_ui(app: &AppWindow, store: &Arc<Settings>) {
         let primary_label = if store.switch(settings::PRIMARY_INJECTOR_FFM) {
             "Primary: FFM"
         } else {
-            "Primary: Muttstrap"
+            "Primary: Shacostrap"
         };
         let (badge, detail, connected) = if st.running {
             let mode = if st.settings.enforcement_mode.is_empty() {
@@ -2078,7 +2078,7 @@ pub fn wire_settings_ui(app: &AppWindow, store: &Arc<Settings>) {
                     if crate::ffm_bridge::should_yield_live_memory(store, &st) {
                         "yielded to FFM"
                     } else {
-                        "forced on Muttstrap"
+                        "forced on Shacostrap"
                     }
                 ),
                 true,
@@ -2096,7 +2096,7 @@ pub fn wire_settings_ui(app: &AppWindow, store: &Arc<Settings>) {
             (
                 "Not Installed (Standalone)",
                 format!(
-                    "{primary_label} • Optional — Muttstrap injects FastFlags in memory standalone. Install FFM (~/.FFlagManager) only if you want companion mode."
+                    "{primary_label} • Optional — Shacostrap injects FastFlags in memory standalone. Install FFM (~/.FFlagManager) only if you want companion mode."
                 ),
                 false,
             )
@@ -2147,7 +2147,7 @@ pub fn wire_settings_ui(app: &AppWindow, store: &Arc<Settings>) {
     {
         let weak = app.as_weak();
         let store_p = store.clone();
-        // FFM card switch "Muttstrap opens Roblox links": applied at once (no Save needed), and counts
+        // FFM card switch "Shacostrap opens Roblox links": applied at once (no Save needed), and counts
         // as the user having dealt with the FFM notice
         sb.on_set_link_handler(move |on| {
             if let Some(app) = weak.upgrade() {
@@ -2162,7 +2162,7 @@ pub fn wire_settings_ui(app: &AppWindow, store: &Arc<Settings>) {
                 }
                 crate::ffm_bridge::publish_heartbeat(&store_p, true);
                 sync_ffm_ui(&app, &store_p);
-                let who = if on { "Muttstrap" } else { "FFM / Roblox" };
+                let who = if on { "Shacostrap" } else { "FFM / Roblox" };
                 log::line("Links", &format!("Roblox links now open with {who}."));
             }
         });
@@ -2341,7 +2341,7 @@ pub fn wire_settings_ui(app: &AppWindow, store: &Arc<Settings>) {
     }
 
     // First-run auto-offer when settings.json does not yet exist
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none()
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none()
         && !settings::Settings::default_path().exists()
     {
         let weak_bg = app.as_weak();
@@ -2379,7 +2379,7 @@ mod tests {
     use super::*;
 
     fn mk_fixture(name: &str) -> PathBuf {
-        let base = std::env::temp_dir().join(format!("muttstrap-importer-{name}-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("Shacostrap-importer-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
         base
@@ -2390,7 +2390,7 @@ mod tests {
         let base = mk_fixture("detect7");
         let local = base.join("Local");
         let roaming = base.join("Roaming");
-        let dest = roaming.join("Muttstrap");
+        let dest = roaming.join("Shacostrap");
 
         // 1-4: Bloxstrap, Fishstrap, Voidstrap, Froststrap
         for name in ["Bloxstrap", "Fishstrap", "Voidstrap", "Froststrap"] {
@@ -2464,7 +2464,7 @@ mod tests {
         let base = mk_fixture("modes");
         let local = base.join("Local");
         let roaming = base.join("Roaming");
-        let dest = roaming.join("Muttstrap");
+        let dest = roaming.join("Shacostrap");
 
         // Source: Bloxstrap with forbidden flags + unsafe mod files
         let bs = local.join("Bloxstrap");
@@ -2518,7 +2518,7 @@ mod tests {
         assert!(!dest.join("Mods").join("ClientSettings").join("ClientAppSettings.json").exists());
         assert!(dest.join("Mods").join("old.txt").is_file());
 
-        // 2. Overwrite: imported wins on conflict, non-conflicting Muttstrap keys kept
+        // 2. Overwrite: imported wins on conflict, non-conflicting Shacostrap keys kept
         execute_import(&src, &sel, ImportMode::Overwrite, &dest).unwrap();
         let ff_over: Value = serde_json::from_str(&fs::read_to_string(dest.join("fastflags.json")).unwrap()).unwrap();
         assert_eq!(ff_over["FFlagConflict"], "Imported");
@@ -2546,7 +2546,7 @@ mod tests {
         let base = mk_fixture("dpapi");
         let local = base.join("Local");
         let roaming = base.join("Roaming");
-        let dest = roaming.join("Muttstrap");
+        let dest = roaming.join("Shacostrap");
 
         let codec = Win32DpapiCodec;
         let es_dir = local.join("ExploitStrap");
@@ -2582,8 +2582,8 @@ mod tests {
         let dest_obj = read_json_object(&dest.join("accounts.json")).unwrap();
         assert_eq!(dest_obj.get("version").and_then(Value::as_i64), Some(1));
         let b64 = dest_obj.get("data").and_then(Value::as_str).unwrap();
-        let dec = codec.unprotect(b64, Some(MUTTSTRAP_ACCOUNT_ENTROPY)).unwrap();
-        let inner: MuttstrapAccountInner = serde_json::from_slice(&dec).unwrap();
+        let dec = codec.unprotect(b64, Some(Shacostrap_ACCOUNT_ENTROPY)).unwrap();
+        let inner: ShacostrapAccountInner = serde_json::from_slice(&dec).unwrap();
         assert_eq!(inner.accounts.len(), 1);
         assert_eq!(inner.accounts[0].id, 42);
         assert_eq!(inner.accounts[0].name, "builder");
@@ -2608,7 +2608,7 @@ mod tests {
         let base = mk_fixture("ms-dpapi");
         let local = base.join("Local");
         let roaming = base.join("Roaming");
-        let dest = roaming.join("Muttstrap");
+        let dest = roaming.join("Shacostrap");
 
         let codec = Win32DpapiCodec;
         let ms_dir = roaming.join("Masterstrap");
@@ -2646,9 +2646,9 @@ mod tests {
         let obj = read_json_object(&dest.join("accounts.json")).unwrap();
         assert_eq!(obj.get("version").and_then(Value::as_i64), Some(1));
         let dec = codec
-            .unprotect(obj.get("data").and_then(Value::as_str).unwrap(), Some(MUTTSTRAP_ACCOUNT_ENTROPY))
+            .unprotect(obj.get("data").and_then(Value::as_str).unwrap(), Some(Shacostrap_ACCOUNT_ENTROPY))
             .unwrap();
-        let inner: MuttstrapAccountInner = serde_json::from_slice(&dec).unwrap();
+        let inner: ShacostrapAccountInner = serde_json::from_slice(&dec).unwrap();
         assert_eq!(inner.selected, 99);
         assert_eq!(inner.accounts[0].name, "ms_user");
 
@@ -2734,7 +2734,7 @@ mod tests {
     }
 
     #[test]
-    fn exploitstrap_tiling_and_launch_switches_map_to_muttstrap_keys() {
+    fn exploitstrap_tiling_and_launch_switches_map_to_Shacostrap_keys() {
         let src: Map<String, Value> = serde_json::from_str(
             r#"{"UseFastFlagManager":true,"WindowTilingEnabled":true,"WindowTilingLayout":"Grid3x1","ConfirmLaunches":true}"#,
         )

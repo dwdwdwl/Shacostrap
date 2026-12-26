@@ -6,7 +6,7 @@ use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicBool, Ordering};
 use windows_sys::Win32::Networking::WinHttp::*;
 
-const USER_AGENT: &str = concat!("MuttstrapSetup/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("ShacostrapSetup/", env!("CARGO_PKG_VERSION"));
 const MAX_REDIRECTS: usize = 8;
 const MAX_TEXT_BYTES: usize = 2 * 1024 * 1024;
 const MAX_EXE_BYTES: u64 = 256 * 1024 * 1024;
@@ -268,7 +268,7 @@ fn open_https_stream(
             continue;
         }
         if status == 404 {
-            return Err("GitHub release not found (HTTP 404). Make sure a public release exists on 4anti/Muttstrap.".into());
+            return Err("GitHub release not found (HTTP 404). Make sure a public release exists on 4anti/Shacostrap.".into());
         }
         if status >= 400 {
             return Err(format!("Server returned HTTP {status} for {current_url}."));
@@ -340,7 +340,7 @@ pub fn download_to_file(
                 WinHttpReadData(req.0, buf.as_mut_ptr().cast::<c_void>(), buf.len() as u32, &raw mut read)
             };
             if ok == 0 {
-                return Err(last_win32_err("Downloading Muttstrap.exe"));
+                return Err(last_win32_err("Downloading Shacostrap.exe"));
             }
             if read == 0 {
                 break;
@@ -374,10 +374,10 @@ mod tests {
 
     #[test]
     fn enforces_https_only_for_urls_and_redirects() {
-        let p = parse_https_url("https://api.github.com/repos/4anti/Muttstrap/releases/latest").unwrap();
+        let p = parse_https_url("https://api.github.com/repos/4anti/Shacostrap/releases/latest").unwrap();
         assert_eq!(p.host, "api.github.com");
         assert_eq!(p.port, 443);
-        assert_eq!(p.path, "/repos/4anti/Muttstrap/releases/latest");
+        assert_eq!(p.path, "/repos/4anti/Shacostrap/releases/latest");
 
         assert!(parse_https_url("http://example.com/file.exe").is_err());
         assert!(resolve_redirect_url("https://github.com/a", "http://evil.example/x").is_err());
@@ -386,8 +386,8 @@ mod tests {
             "https://objects.githubusercontent.com/b"
         );
         assert_eq!(
-            resolve_redirect_url("https://github.com/a", "/releases/download/v1/Muttstrap.exe").unwrap(),
-            "https://github.com/releases/download/v1/Muttstrap.exe"
+            resolve_redirect_url("https://github.com/a", "/releases/download/v1/Shacostrap.exe").unwrap(),
+            "https://github.com/releases/download/v1/Shacostrap.exe"
         );
     }
 

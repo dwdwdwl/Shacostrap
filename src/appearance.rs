@@ -419,7 +419,7 @@ pub fn wire(app: &AppWindow, _store: &Arc<Settings>) {
     apply_backdrop(app, &initial_backdrop, &initial_theme);
 
     // Re-apply DWM backdrop briefly after the window is shown so its HWND is guaranteed to exist.
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         let weak = app.as_weak();
         slint::Timer::single_shot(std::time::Duration::from_millis(120), move || {
             let Some(a) = weak.upgrade() else { return };
@@ -487,7 +487,7 @@ fn wire_splash_designer(app: &AppWindow) {
         let Some(picked) = picked else {
             // cancelled with no icon on file: fall back so "Custom" never points at nothing
             if p.get_splash_icon_path().is_empty() {
-                p.set_splash_icon("Muttstrap".into());
+                p.set_splash_icon("Shacostrap".into());
             }
             return;
         };

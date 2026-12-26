@@ -1555,7 +1555,7 @@ mod tests {
 
     #[test]
     fn recent_player_log_discovery_and_shared_open() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-act-log-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-act-log-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let now = SystemTime::now();

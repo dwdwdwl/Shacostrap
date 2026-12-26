@@ -36,7 +36,7 @@ mod tests {
         if arial.is_file() {
             assert_eq!(family_of(&arial).as_deref(), Some("Arial"));
         }
-        let junk = std::env::temp_dir().join(format!("muttstrap-not-a-font-{}.ttf", std::process::id()));
+        let junk = std::env::temp_dir().join(format!("Shacostrap-not-a-font-{}.ttf", std::process::id()));
         std::fs::write(&junk, b"not a font").unwrap();
         assert_eq!(family_of(&junk), None);
         std::fs::remove_file(&junk).ok();

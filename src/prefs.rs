@@ -74,7 +74,7 @@ fn r_str(s: &Settings, f: &str) -> String {
 
 /// Settings > "After Roblox starts": (settings.json `afterLaunch` value, label). First is the default.
 pub const AFTER_LAUNCH: [(&str, &str); 3] =
-    [("return", "Hide, then come back"), ("stay", "Stay open"), ("close", "Close Muttstrap")];
+    [("return", "Hide, then come back"), ("stay", "Stay open"), ("close", "Close Shacostrap")];
 
 pub fn load(app: &AppWindow, s: &Settings) {
     let p = app.global::<Prefs>();
@@ -109,7 +109,7 @@ pub fn load(app: &AppWindow, s: &Settings) {
     p.set_ffm_companion_enabled(s.switch(settings::FFM_COMPANION));
     let ffm_mode_label = match crate::ffm_bridge::merge_mode(s) {
         crate::ffm_bridge::FlagMergeMode::FfmWins => "FFM Wins",
-        crate::ffm_bridge::FlagMergeMode::MuttstrapWins => "Muttstrap Wins",
+        crate::ffm_bridge::FlagMergeMode::ShacostrapWins => "Shacostrap Wins",
         crate::ffm_bridge::FlagMergeMode::Off => "Off",
     };
     p.set_ffm_merge_mode(ffm_mode_label.into());
@@ -159,7 +159,7 @@ pub fn load(app: &AppWindow, s: &Settings) {
 fn load_splash_look(p: &Prefs<'_>, s: &Settings) {
     use crate::splash::{self as sp, normalize_hex};
     p.set_splash_title(sp::normalize_title(&s.get_str(sp::TITLE_KEY, sp::DEFAULT_TITLE)).into());
-    p.set_splash_icon(sp::normalize_icon(&s.get_str(sp::ICON_KEY, "Muttstrap")).into());
+    p.set_splash_icon(sp::normalize_icon(&s.get_str(sp::ICON_KEY, "Shacostrap")).into());
     p.set_splash_icon_path(s.get_str(sp::ICON_PATH_KEY, "").into());
     p.set_splash_surface(normalize_hex(&s.get_str(sp::SURFACE_KEY, sp::DEFAULT_SURFACE), sp::DEFAULT_SURFACE).into());
     p.set_splash_text(normalize_hex(&s.get_str(sp::TEXT_KEY, sp::DEFAULT_TEXT), sp::DEFAULT_TEXT).into());
@@ -176,7 +176,7 @@ fn store_splash_look(p: &Prefs<'_>, s: &Settings) {
         }
     };
     put(sp::TITLE_KEY, sp::DEFAULT_TITLE, sp::normalize_title(&p.get_splash_title()));
-    put(sp::ICON_KEY, "Muttstrap", sp::normalize_icon(&p.get_splash_icon()).to_owned());
+    put(sp::ICON_KEY, "Shacostrap", sp::normalize_icon(&p.get_splash_icon()).to_owned());
     put(sp::ICON_PATH_KEY, "", p.get_splash_icon_path().trim().to_owned());
     put(sp::SURFACE_KEY, sp::DEFAULT_SURFACE, normalize_hex(&p.get_splash_surface(), sp::DEFAULT_SURFACE));
     put(sp::TEXT_KEY, sp::DEFAULT_TEXT, normalize_hex(&p.get_splash_text(), sp::DEFAULT_TEXT));
@@ -217,7 +217,7 @@ pub fn store(app: &AppWindow, s: &Settings) {
     sw(settings::FFM_FORCE_LIVE, p.get_ffm_force_live());
     sw(settings::FFM_SYNC_PRESETS, p.get_ffm_sync_presets());
     let want_ffm_mode = match p.get_ffm_merge_mode().as_str() {
-        "Muttstrap Wins" => "muttstrap_wins",
+        "Shacostrap Wins" => "Shacostrap_wins",
         "Off" => "off",
         _ => "ffm_wins",
     };
@@ -373,13 +373,13 @@ pub fn apply_gpu(s: &Settings, roblox_exe: Option<&std::path::Path>) -> Result<(
     crate::gpu::sync_from_settings(s, roblox_exe)
 }
 
-/// Syncs `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` `"Muttstrap"` when `launchOnStartup` is toggled.
+/// Syncs `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` `"Shacostrap"` when `launchOnStartup` is toggled.
 pub fn sync_windows_startup(s: &Settings) {
-    if cfg!(test) || std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some() {
+    if cfg!(test) || std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some() {
         return;
     }
     const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-    const VALUE_NAME: &str = "Muttstrap";
+    const VALUE_NAME: &str = "Shacostrap";
     if s.get_bool("launchOnStartup", false) {
         if let Ok(exe) = std::env::current_exe() {
             let cmd = format!("\"{}\" --main", exe.display());
@@ -399,7 +399,7 @@ mod tests {
     fn ui_settings_roundtrip() {
         i_slint_backend_testing::init_no_event_loop();
         let app = AppWindow::new().unwrap();
-        let path = std::env::temp_dir().join(format!("muttstrap-prefs-{}.json", std::process::id()));
+        let path = std::env::temp_dir().join(format!("Shacostrap-prefs-{}.json", std::process::id()));
         let orig = r#"{"allowManageFastFlags":false,"renderingSettings":{"msaaQuality":"4x","preferredLightingTechnology":"Future"},"keep":1}"#;
         fs::write(&path, orig).unwrap();
         let s = Settings::open(path.clone());

@@ -1,12 +1,12 @@
 [package]
-name = "muttstrap"
-version = "2.0.1"
+name = "Shacostrap"
+version = "1.0.0"
 edition = "2021"
 build = "build.rs"
 license = "MIT"
-description = "Muttstrap - Roblox bootstrapper and FastFlag manager for Windows"
-repository = "https://github.com/4anti/Muttstrap"
-homepage = "https://github.com/4anti/Muttstrap"
+description = "Shacostrap - Roblox bootstrapper and FastFlag manager for Windows"
+repository = "https://github.com/dwdwdwl/shacostrap"
+homepage = "https://github.com/dwdwdwl/shacostrap"
 
 [dependencies]
 slint = { version = "1.18", features = ["unstable-fontique-011", "renderer-software"] }

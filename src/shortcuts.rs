@@ -16,10 +16,10 @@ fn start_menu_programs_dir() -> Option<PathBuf> {
         .map(|a| a.join("Microsoft").join("Windows").join("Start Menu").join("Programs"))
 }
 
-/// Picks `muttstrap.ico` next to `exe` when present, else falls back to `(exe, 0)`.
+/// Picks `Shacostrap.ico` next to `exe` when present, else falls back to `(exe, 0)`.
 pub fn icon_for_exe(exe: &Path) -> (PathBuf, i32) {
     if let Some(dir) = exe.parent() {
-        let ico = dir.join("muttstrap.ico");
+        let ico = dir.join("Shacostrap.ico");
         if ico.is_file() {
             return (ico, 0);
         }
@@ -51,13 +51,13 @@ pub fn sync_in_dirs(desktop: &Path, start_menu_programs: &Path, exe: &Path, pref
     let (icon_path, icon_idx) = icon_for_exe(exe);
 
     let entries = [
-        (desktop.join("Muttstrap.lnk"), prefs.desktop, "--main", "Muttstrap"),
-        (start_menu_programs.join("Muttstrap.lnk"), prefs.start_menu, "--main", "Muttstrap"),
+        (desktop.join("Shacostrap.lnk"), prefs.desktop, "--main", "Shacostrap"),
+        (start_menu_programs.join("Shacostrap.lnk"), prefs.start_menu, "--main", "Shacostrap"),
         (
             desktop.join("Launch Roblox.lnk"),
             prefs.launch_roblox,
             "--save-and-launch",
-            "Launch Roblox via Muttstrap",
+            "Launch Roblox via Shacostrap",
         ),
     ];
 
@@ -73,7 +73,7 @@ pub fn sync_in_dirs(desktop: &Path, start_menu_programs: &Path, exe: &Path, pref
 
 /// Syncs Desktop / Start Menu shortcuts targeting a specific executable path.
 pub fn sync_for_exe(store: &Settings, exe: &Path) {
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some() {
         return;
     }
     let (Some(desktop), Some(start_menu)) = (desktop_dir(), start_menu_programs_dir()) else {
@@ -85,7 +85,7 @@ pub fn sync_for_exe(store: &Settings, exe: &Path) {
 }
 
 /// Syncs Desktop / Start Menu shortcuts according to `settings.json`.
-/// Skipped when `MUTTSTRAP_DEV_SNAPSHOT` is set.
+/// Skipped when `Shacostrap_DEV_SNAPSHOT` is set.
 pub fn sync(store: &Settings) {
     if let Ok(exe) = std::env::current_exe() {
         sync_for_exe(store, &exe);
@@ -99,7 +99,7 @@ mod tests {
 
     #[test]
     fn creates_and_deletes_lnk_with_valid_shell_link_header() {
-        let base = std::env::temp_dir().join(format!("muttstrap-lnk-test-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("Shacostrap-lnk-test-{}", std::process::id()));
         let desktop = base.join("Desktop");
         let start_menu = base.join("StartMenu");
         let _ = fs::remove_dir_all(&base);
@@ -116,8 +116,8 @@ mod tests {
         .unwrap();
 
         for path in [
-            desktop.join("Muttstrap.lnk"),
-            start_menu.join("Muttstrap.lnk"),
+            desktop.join("Shacostrap.lnk"),
+            start_menu.join("Shacostrap.lnk"),
             desktop.join("Launch Roblox.lnk"),
         ] {
             let bytes = fs::read(&path).expect("lnk should exist");
@@ -136,23 +136,23 @@ mod tests {
         )
         .unwrap();
 
-        assert!(!desktop.join("Muttstrap.lnk").exists());
-        assert!(!start_menu.join("Muttstrap.lnk").exists());
+        assert!(!desktop.join("Shacostrap.lnk").exists());
+        assert!(!start_menu.join("Shacostrap.lnk").exists());
         assert!(!desktop.join("Launch Roblox.lnk").exists());
 
         let _ = fs::remove_dir_all(&base);
     }
 
     #[test]
-    fn icon_prefers_sibling_muttstrap_ico_when_present() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-ico-test-{}", std::process::id()));
+    fn icon_prefers_sibling_Shacostrap_ico_when_present() {
+        let dir = std::env::temp_dir().join(format!("Shacostrap-ico-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let exe = dir.join("Muttstrap.exe");
+        let exe = dir.join("Shacostrap.exe");
         fs::write(&exe, b"stub").unwrap();
         assert_eq!(icon_for_exe(&exe), (exe.clone(), 0));
 
-        let ico = dir.join("muttstrap.ico");
+        let ico = dir.join("Shacostrap.ico");
         fs::write(&ico, b"ico").unwrap();
         assert_eq!(icon_for_exe(&exe), (ico, 0));
 

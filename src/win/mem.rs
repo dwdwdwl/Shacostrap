@@ -248,7 +248,7 @@ mod tests {
     fn extracts_build_guid_from_roblox_paths() {
         assert_eq!(
             extract_build_from_path(Path::new(
-                r"C:\Users\Alex\AppData\Local\Muttstrap\version\version-1a2b3c4d5e6f7a8b\RobloxPlayerBeta.exe"
+                r"C:\Users\Alex\AppData\Local\Shacostrap\version\version-1a2b3c4d5e6f7a8b\RobloxPlayerBeta.exe"
             )),
             Some("version-1a2b3c4d5e6f7a8b".into())
         );

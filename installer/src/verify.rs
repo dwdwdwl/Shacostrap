@@ -5,9 +5,9 @@ use std::fs;
 use std::io::{self, Read};
 use std::path::Path;
 
-pub const DEFAULT_RELEASE_API_URL: &str = match option_env!("MUTTSTRAP_RELEASE_API_URL") {
+pub const DEFAULT_RELEASE_API_URL: &str = match option_env!("Shacostrap_RELEASE_API_URL") {
     Some(url) if !url.is_empty() => url,
-    _ => "https://api.github.com/repos/4anti/Muttstrap/releases/latest",
+    _ => "https://api.github.com/repos/4anti/Shacostrap/releases/latest",
 };
 
 /// Public Ed25519 key matching `src/updater.rs` and `.github/workflows/release.yml`.
@@ -38,7 +38,7 @@ pub struct ReleaseBundleUrls {
 }
 
 pub fn active_verify_key() -> [u8; 32] {
-    option_env!("MUTTSTRAP_ED25519_PUBKEY_HEX")
+    option_env!("Shacostrap_ED25519_PUBKEY_HEX")
         .and_then(parse_hex_pubkey)
         .unwrap_or(UPDATE_VERIFY_KEY)
 }
@@ -56,7 +56,7 @@ pub fn parse_hex_pubkey(hex: &str) -> Option<[u8; 32]> {
 }
 
 pub fn canonical_sign_message(tag_name: &str, sha256_lower_hex: &str) -> String {
-    format!("muttstrap-update-v1:{tag_name}:{sha256_lower_hex}")
+    format!("Shacostrap-update-v1:{tag_name}:{sha256_lower_hex}")
 }
 
 /// Resolves the release API URL for either `/releases/latest` or an explicit `--tag vX.Y.Z`.
@@ -102,11 +102,11 @@ pub fn release_from_tag(repo: &str, tag: &str) -> ReleasePayload {
     };
     ReleasePayload {
         tag_name: tag.to_owned(),
-        assets: vec![asset("Muttstrap.exe"), asset("Muttstrap.exe.sha256"), asset("Muttstrap.exe.sig")],
+        assets: vec![asset("Shacostrap.exe"), asset("Shacostrap.exe.sha256"), asset("Shacostrap.exe.sig")],
     }
 }
 
-/// Selects `Muttstrap.exe` (never `MuttstrapSetup.exe`) and its exact `.sha256` and `.sig` sidecars.
+/// Selects `Shacostrap.exe` (never `ShacostrapSetup.exe`) and its exact `.sha256` and `.sig` sidecars.
 pub fn select_release_assets(release: &ReleasePayload) -> Result<ReleaseBundleUrls, String> {
     let tag = release.tag_name.trim();
     if tag.is_empty() {
@@ -117,14 +117,14 @@ pub fn select_release_assets(release: &ReleasePayload) -> Result<ReleaseBundleUr
     let exe = release
         .assets
         .iter()
-        .find(|a| a.name.eq_ignore_ascii_case("Muttstrap.exe"))
+        .find(|a| a.name.eq_ignore_ascii_case("Shacostrap.exe"))
         .or_else(|| {
             release
                 .assets
                 .iter()
                 .find(|a| is_exe(&a.name) && !a.name.to_ascii_lowercase().contains("setup"))
         })
-        .ok_or_else(|| "Release does not contain Muttstrap.exe.".to_owned())?;
+        .ok_or_else(|| "Release does not contain Shacostrap.exe.".to_owned())?;
 
     let expected_sha = format!("{}.sha256", exe.name);
     let expected_sig = format!("{}.sig", exe.name);
@@ -241,7 +241,7 @@ pub fn verify_release_bundle(
             sha256_file_hex(part_path).map_err(|e| format!("Failed hashing downloaded binary: {e}"))?;
 
         if actual_hex != expected_hex {
-            return Err("SHA-256 checksum mismatch for downloaded Muttstrap.exe.".into());
+            return Err("SHA-256 checksum mismatch for downloaded Shacostrap.exe.".into());
         }
 
         let vk = VerifyingKey::from_bytes(pubkey)
@@ -275,26 +275,26 @@ mod tests {
         let payload = ReleasePayload {
             tag_name: "v0.1.0".into(),
             assets: vec![
-                asset("MuttstrapSetup.exe", "https://example.com/MuttstrapSetup.exe"),
-                asset("MuttstrapSetup.exe.sha256", "https://example.com/MuttstrapSetup.exe.sha256"),
-                asset("MuttstrapSetup.exe.sig", "https://example.com/MuttstrapSetup.exe.sig"),
-                asset("Muttstrap.exe", "https://example.com/Muttstrap.exe"),
-                asset("Muttstrap.exe.sha256", "https://example.com/Muttstrap.exe.sha256"),
-                asset("Muttstrap.exe.sig", "https://example.com/Muttstrap.exe.sig"),
+                asset("ShacostrapSetup.exe", "https://example.com/ShacostrapSetup.exe"),
+                asset("ShacostrapSetup.exe.sha256", "https://example.com/ShacostrapSetup.exe.sha256"),
+                asset("ShacostrapSetup.exe.sig", "https://example.com/ShacostrapSetup.exe.sig"),
+                asset("Shacostrap.exe", "https://example.com/Shacostrap.exe"),
+                asset("Shacostrap.exe.sha256", "https://example.com/Shacostrap.exe.sha256"),
+                asset("Shacostrap.exe.sig", "https://example.com/Shacostrap.exe.sig"),
             ],
         };
         let bundle = select_release_assets(&payload).unwrap();
-        assert_eq!(bundle.exe_url, "https://example.com/Muttstrap.exe");
-        assert_eq!(bundle.sha256_url, "https://example.com/Muttstrap.exe.sha256");
-        assert_eq!(bundle.sig_url, "https://example.com/Muttstrap.exe.sig");
+        assert_eq!(bundle.exe_url, "https://example.com/Shacostrap.exe");
+        assert_eq!(bundle.sha256_url, "https://example.com/Shacostrap.exe.sha256");
+        assert_eq!(bundle.sig_url, "https://example.com/Shacostrap.exe.sig");
 
-        // Must fail when Muttstrap.exe.sig is absent even if MuttstrapSetup.exe.sig exists.
+        // Must fail when Shacostrap.exe.sig is absent even if ShacostrapSetup.exe.sig exists.
         let missing_main_sig = ReleasePayload {
             tag_name: "v0.1.0".into(),
             assets: vec![
-                asset("MuttstrapSetup.exe.sig", "https://example.com/MuttstrapSetup.exe.sig"),
-                asset("Muttstrap.exe", "https://example.com/Muttstrap.exe"),
-                asset("Muttstrap.exe.sha256", "https://example.com/Muttstrap.exe.sha256"),
+                asset("ShacostrapSetup.exe.sig", "https://example.com/ShacostrapSetup.exe.sig"),
+                asset("Shacostrap.exe", "https://example.com/Shacostrap.exe"),
+                asset("Shacostrap.exe.sha256", "https://example.com/Shacostrap.exe.sha256"),
             ],
         };
         assert!(select_release_assets(&missing_main_sig).is_err());
@@ -303,11 +303,11 @@ mod tests {
     #[test]
     fn github_com_fallback_builds_a_valid_bundle() {
         let repo = web_repo_url(DEFAULT_RELEASE_API_URL).unwrap();
-        assert_eq!(repo, "https://github.com/4anti/Muttstrap");
+        assert_eq!(repo, "https://github.com/4anti/Shacostrap");
         assert_eq!(tag_from_release_url(&format!("{repo}/releases/tag/v2.0.0")).as_deref(), Some("v2.0.0"));
         assert_eq!(tag_from_release_url(&format!("{repo}/releases")), None);
         let b = select_release_assets(&release_from_tag(&repo, "v2.0.0")).unwrap();
-        assert_eq!(b.exe_url, "https://github.com/4anti/Muttstrap/releases/download/v2.0.0/Muttstrap.exe");
+        assert_eq!(b.exe_url, "https://github.com/4anti/Shacostrap/releases/download/v2.0.0/Shacostrap.exe");
     }
 
     #[test]
@@ -315,24 +315,24 @@ mod tests {
         let bad = ReleasePayload {
             tag_name: "v0.1.0".into(),
             assets: vec![
-                asset("Muttstrap.exe", "http://example.com/Muttstrap.exe"),
-                asset("Muttstrap.exe.sha256", "https://example.com/Muttstrap.exe.sha256"),
-                asset("Muttstrap.exe.sig", "https://example.com/Muttstrap.exe.sig"),
+                asset("Shacostrap.exe", "http://example.com/Shacostrap.exe"),
+                asset("Shacostrap.exe.sha256", "https://example.com/Shacostrap.exe.sha256"),
+                asset("Shacostrap.exe.sig", "https://example.com/Shacostrap.exe.sig"),
             ],
         };
         assert!(select_release_assets(&bad).unwrap_err().contains("HTTPS"));
         assert_eq!(
-            build_api_url("https://api.github.com/repos/4anti/Muttstrap/releases/latest", Some("0.2.0")),
-            "https://api.github.com/repos/4anti/Muttstrap/releases/tags/v0.2.0"
+            build_api_url("https://api.github.com/repos/4anti/Shacostrap/releases/latest", Some("0.2.0")),
+            "https://api.github.com/repos/4anti/Shacostrap/releases/tags/v0.2.0"
         );
     }
 
     #[test]
     fn verifies_sha256_and_ed25519_signature_and_deletes_tampered_file() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-setup-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-setup-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let part = dir.join("Muttstrap.exe.part");
+        let part = dir.join("Shacostrap.exe.part");
         fs::write(&part, b"signed-installer-payload").unwrap();
 
         let digest = sha256_file_hex(&part).unwrap();
@@ -343,7 +343,7 @@ mod tests {
         let sig_hex: String = sig.to_bytes().iter().map(|b| format!("{b:02x}")).collect();
 
         assert_eq!(
-            verify_release_bundle(&part, "v0.1.0", &format!("{digest}  Muttstrap.exe"), &sig_hex, &vk_bytes).unwrap(),
+            verify_release_bundle(&part, "v0.1.0", &format!("{digest}  Shacostrap.exe"), &sig_hex, &vk_bytes).unwrap(),
             digest
         );
         assert!(part.exists());

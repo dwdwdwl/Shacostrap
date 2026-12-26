@@ -655,7 +655,7 @@ pub fn find_tweak(id: &str) -> Option<&'static TweakDef> {
     TWEAKS.iter().find(|t| t.id.eq_ignore_ascii_case(id))
 }
 
-// ---- Snapshot State File (`%APPDATA%\Muttstrap\optimizer-state.json`) ----
+// ---- Snapshot State File (`%APPDATA%\Shacostrap\optimizer-state.json`) ----
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TaskState {
@@ -878,7 +878,7 @@ impl OptimizerBackend for Win32OptimizerBackend {
 
     fn create_restore_point(&self) -> Result<(), String> {
         let script = "Enable-ComputerRestore -Drive ($env:SystemDrive + '\\') -ErrorAction SilentlyContinue; \
-                      Checkpoint-Computer -Description 'Muttstrap Optimizer' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop";
+                      Checkpoint-Computer -Description 'Shacostrap Optimizer' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop";
         let (code, _, stderr) = run_ps_plain(script)?;
         if code == 0 {
             Ok(())
@@ -1004,10 +1004,10 @@ impl OptimizerBackend for Win32OptimizerBackend {
 
     fn set_qos_policy(&self, on: bool) -> Result<(), String> {
         let script = if on {
-            "Remove-NetQosPolicy -Name 'MuttstrapRoblox' -PolicyStore ActiveStore -Confirm:$false -ErrorAction SilentlyContinue; \
-             New-NetQosPolicy -Name 'MuttstrapRoblox' -AppPathNameMatchCondition 'RobloxPlayerBeta.exe' -DSCPAction 46 -PolicyStore ActiveStore -ErrorAction Stop | Out-Null"
+            "Remove-NetQosPolicy -Name 'ShacostrapRoblox' -PolicyStore ActiveStore -Confirm:$false -ErrorAction SilentlyContinue; \
+             New-NetQosPolicy -Name 'ShacostrapRoblox' -AppPathNameMatchCondition 'RobloxPlayerBeta.exe' -DSCPAction 46 -PolicyStore ActiveStore -ErrorAction Stop | Out-Null"
         } else {
-            "Remove-NetQosPolicy -Name 'MuttstrapRoblox' -PolicyStore ActiveStore -Confirm:$false -ErrorAction SilentlyContinue"
+            "Remove-NetQosPolicy -Name 'ShacostrapRoblox' -PolicyStore ActiveStore -Confirm:$false -ErrorAction SilentlyContinue"
         };
         let (code, _, stderr) = run_ps_plain(script)?;
         if code == 0 {
@@ -1487,7 +1487,7 @@ pub fn format_bytes(bytes: u64) -> String {
 pub fn scan_cleanup_in(local_appdata: &Path, temp_dir: &Path) -> Vec<CleanupTarget> {
     let roblox_logs = local_appdata.join("Roblox").join("logs");
     let roblox_http = local_appdata.join("Roblox").join("http");
-    let muttstrap_dl = local_appdata.join("Muttstrap").join("Downloads");
+    let Shacostrap_dl = local_appdata.join("Shacostrap").join("Downloads");
 
     let temp_bytes: u64 = temp_roblox_entries(temp_dir)
         .into_iter()
@@ -1516,10 +1516,10 @@ pub fn scan_cleanup_in(local_appdata: &Path, temp_dir: &Path) -> Vec<CleanupTarg
             bytes: temp_bytes,
         },
         CleanupTarget {
-            id: "muttstrap-downloads",
-            title: "Muttstrap Downloads Cache",
-            path_hint: r"%LOCALAPPDATA%\Muttstrap\Downloads",
-            bytes: dir_size_bytes(&muttstrap_dl),
+            id: "Shacostrap-downloads",
+            title: "Shacostrap Downloads Cache",
+            path_hint: r"%LOCALAPPDATA%\Shacostrap\Downloads",
+            bytes: dir_size_bytes(&Shacostrap_dl),
         },
     ]
 }
@@ -1549,12 +1549,12 @@ pub fn clean_target_in(local_appdata: &Path, temp_dir: &Path, id: &str) -> u64 {
         "roblox-logs" => clean_dir_contents(&local_appdata.join("Roblox").join("logs")),
         "roblox-http" => clean_dir_contents(&local_appdata.join("Roblox").join("http")),
         "temp-roblox" => clean_temp(),
-        "muttstrap-downloads" => clean_dir_contents(&local_appdata.join("Muttstrap").join("Downloads")),
+        "Shacostrap-downloads" => clean_dir_contents(&local_appdata.join("Shacostrap").join("Downloads")),
         "all" => {
             clean_dir_contents(&local_appdata.join("Roblox").join("logs"))
                 .saturating_add(clean_dir_contents(&local_appdata.join("Roblox").join("http")))
                 .saturating_add(clean_temp())
-                .saturating_add(clean_dir_contents(&local_appdata.join("Muttstrap").join("Downloads")))
+                .saturating_add(clean_dir_contents(&local_appdata.join("Shacostrap").join("Downloads")))
         }
         _ => 0,
     }
@@ -2092,7 +2092,7 @@ mod tests {
 
     #[test]
     fn snapshot_once_preserves_initial_baseline_and_partial_restore_keeps_snapshot() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-opt-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-opt-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let sf = dir.join("optimizer-state.json");
@@ -2132,7 +2132,7 @@ mod tests {
 
     #[test]
     fn corrupt_optimizer_state_is_refused_without_overwriting() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-opt-corrupt-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-opt-corrupt-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let sf = dir.join("optimizer-state.json");
@@ -2146,19 +2146,19 @@ mod tests {
 
     #[test]
     fn disk_cleanup_preserves_global_basic_settings_and_configs() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-clean-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-clean-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let local = dir.join("Local");
         let temp = dir.join("Temp");
         fs::create_dir_all(local.join("Roblox").join("logs")).unwrap();
         fs::create_dir_all(local.join("Roblox").join("http")).unwrap();
-        fs::create_dir_all(local.join("Muttstrap").join("Downloads")).unwrap();
+        fs::create_dir_all(local.join("Shacostrap").join("Downloads")).unwrap();
         fs::create_dir_all(temp.join("RobloxCache123")).unwrap();
 
         fs::write(local.join("Roblox").join("GlobalBasicSettings_13.xml"), b"<roblox/>").unwrap();
         fs::write(local.join("Roblox").join("logs").join("0.log"), vec![b'a'; 100]).unwrap();
         fs::write(local.join("Roblox").join("http").join("item"), vec![b'b'; 200]).unwrap();
-        fs::write(local.join("Muttstrap").join("Downloads").join("pkg.zip"), vec![b'c'; 300]).unwrap();
+        fs::write(local.join("Shacostrap").join("Downloads").join("pkg.zip"), vec![b'c'; 300]).unwrap();
         fs::write(temp.join("RobloxCache123").join("x.tmp"), vec![b'd'; 50]).unwrap();
 
         let targets = scan_cleanup_in(&local, &temp);
@@ -2176,7 +2176,7 @@ mod tests {
         use slint::Model;
         i_slint_backend_testing::init_no_event_loop();
         let app = AppWindow::new().unwrap();
-        let sp = std::env::temp_dir().join(format!("muttstrap-opt-ui-{}.json", std::process::id()));
+        let sp = std::env::temp_dir().join(format!("Shacostrap-opt-ui-{}.json", std::process::id()));
         let store = Arc::new(Settings::open(sp.clone()));
         wire(&app, &store);
 

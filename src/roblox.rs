@@ -39,12 +39,12 @@ const WINDOW_CHECKS: u32 = 120;
 /// Pause between process checks, both while closing old clients and while waiting for the window.
 const POLL_EVERY: Duration = Duration::from_millis(250);
 
-/// `%LOCALAPPDATA%\Muttstrap`: installed builds and the package cache live here.
+/// `%LOCALAPPDATA%\Shacostrap`: installed builds and the package cache live here.
 pub fn local_dir() -> Option<PathBuf> {
-    std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("Muttstrap"))
+    std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("Shacostrap"))
 }
 
-/// `%LOCALAPPDATA%\Muttstrap\version`: the `version-*` builds Muttstrap installs (section 1).
+/// `%LOCALAPPDATA%\Shacostrap\version`: the `version-*` builds Shacostrap installs (section 1).
 /// Like Masterstrap, Roblox's own install under `%LOCALAPPDATA%\Roblox\Versions` is never used.
 pub fn versions_root() -> Option<PathBuf> {
     local_dir().map(|d| d.join("version"))
@@ -222,7 +222,7 @@ pub fn apply_profile_flags(
 }
 
 /// Starts Roblox with `args` and returns at once: no flags, no waiting (section 5.4, used when
-/// "Launch via Muttstrap" is off but a link still reaches Muttstrap).
+/// "Launch via Shacostrap" is off but a link still reaches Shacostrap).
 pub fn start_direct(args: &[String]) -> Result<(), String> {
     let exe = find_player().ok_or("Roblox is not installed")?;
     let dir = exe.parent().ok_or("Roblox path has no folder")?;
@@ -296,7 +296,7 @@ fn launch_steps(
     let multi_on = opts.multi_instance_override || store.switch(settings::MULTI_INSTANCE);
     if !multi_on && store.switch(settings::CONFIRM_LAUNCHES) && win::any_running(&[PLAYER_EXE]) {
         let loc = i18n::normalize_locale(&store.get_str("locale", "en"));
-        if !win::ask_yes_no("Muttstrap", i18n::t(loc, "confirm_launch_text")) {
+        if !win::ask_yes_no("Shacostrap", i18n::t(loc, "confirm_launch_text")) {
             // a deliberate "No" is a cancel, so the splash closes without an error box
             cancel.store(true, Ordering::SeqCst);
             return Err("Launch cancelled by user.".into());
@@ -462,7 +462,7 @@ mod tests {
 
     #[test]
     fn newest_complete_build_wins() {
-        let root = std::env::temp_dir().join(format!("muttstrap-versions-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("Shacostrap-versions-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         make_build(&root, "version-old", true, 3600);
         let newest = make_build(&root, "version-new", true, 60);
@@ -476,7 +476,7 @@ mod tests {
 
     #[test]
     fn apply_profile_flags_uses_override_profile_and_keeps_channel_pin() {
-        let root = std::env::temp_dir().join(format!("muttstrap-roblox-flags-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("Shacostrap-roblox-flags-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let build_dir = root.join("version").join("version-11223344");
         fs::create_dir_all(&build_dir).unwrap();

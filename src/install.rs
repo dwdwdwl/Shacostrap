@@ -1,4 +1,4 @@
-//! Version check and install/update of Roblox builds into `%LOCALAPPDATA%\Muttstrap\version`.
+//! Version check and install/update of Roblox builds into `%LOCALAPPDATA%\Shacostrap\version`.
 //! Deployment model adapted from Masterstrap (MIT, see THIRD_PARTY_NOTICES.md).
 //! Everything here blocks, so call it from a worker thread.
 use crate::roblox::{self, APP_SETTINGS};
@@ -93,7 +93,7 @@ pub struct Plan {
     pub needs_install: bool,
 }
 
-/// `%LOCALAPPDATA%\Muttstrap\Downloads`: packages cached by MD5 so updates reuse unchanged ones.
+/// `%LOCALAPPDATA%\Shacostrap\Downloads`: packages cached by MD5 so updates reuse unchanged ones.
 fn downloads_dir() -> Option<PathBuf> {
     roblox::local_dir().map(|d| d.join("Downloads"))
 }
@@ -1101,7 +1101,7 @@ mod tests {
     const MD5_A: &str = "900150983cd24fb0d6963f7d28e17f72"; // md5("abc")
 
     fn temp(name: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("muttstrap-install-{name}-{}", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-install-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&p);
         fs::create_dir_all(&p).unwrap();
         p
@@ -1421,7 +1421,7 @@ mod tests {
     #[test]
     fn disk_check_fails_when_too_small() {
         let pkg = |size| Package { name: "RobloxApp.zip".into(), md5: MD5_A.into(), packed: size, unpacked: size, folder: String::new() };
-        let dir = std::env::temp_dir().join("muttstrap-not-created").join("version-x");
+        let dir = std::env::temp_dir().join("Shacostrap-not-created").join("version-x");
         assert!(check_disk(&dir, &[pkg(1)]).is_ok());
         assert!(check_disk(&dir, &[pkg(u64::MAX / 4)]).unwrap_err().contains("Not enough disk space"));
     }

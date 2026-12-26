@@ -1,10 +1,10 @@
 //! Isolated Roblox Studio (`WindowsStudio64`) bootstrapper.
 //!
 //! Safety invariants (informed by the FFM Studio-deletion lesson):
-//! - Installs strictly under `%LOCALAPPDATA%\Muttstrap\studio\version-<guid>\`, completely isolated
-//!   from Player builds (`%LOCALAPPDATA%\Muttstrap\version\`) and stock `%LOCALAPPDATA%\Roblox\Versions\`.
-//! - Reuses `%LOCALAPPDATA%\Muttstrap\Downloads\` MD5 package cache to avoid duplicate downloads.
-//! - Uses separate `%APPDATA%\Muttstrap\studio-fastflags.json` and `%APPDATA%\Muttstrap\StudioMods\`.
+//! - Installs strictly under `%LOCALAPPDATA%\Shacostrap\studio\version-<guid>\`, completely isolated
+//!   from Player builds (`%LOCALAPPDATA%\Shacostrap\version\`) and stock `%LOCALAPPDATA%\Roblox\Versions\`.
+//! - Reuses `%LOCALAPPDATA%\Shacostrap\Downloads\` MD5 package cache to avoid duplicate downloads.
+//! - Uses separate `%APPDATA%\Shacostrap\studio-fastflags.json` and `%APPDATA%\Shacostrap\StudioMods\`.
 //! - Protocol registration for `roblox-studio` / `roblox-studio-auth` is strictly OPT-IN
 //!   (`studioProtocolInterceptionEnabled`, default `false`).
 use crate::settings::Settings;
@@ -51,17 +51,17 @@ const STUDIO_PACKAGE_FOLDERS: [(&str, &str); 26] = [
     ("extracontent-translations.zip", r"ExtraContent\translations"),
 ];
 
-/// `%LOCALAPPDATA%\Muttstrap\studio`: isolated Roblox Studio builds.
+/// `%LOCALAPPDATA%\Shacostrap\studio`: isolated Roblox Studio builds.
 pub fn studio_root() -> Option<PathBuf> {
     roblox::local_dir().map(|d| d.join("studio"))
 }
 
-/// Separate Studio FastFlags file (`%APPDATA%\Muttstrap\studio-fastflags.json`).
+/// Separate Studio FastFlags file (`%APPDATA%\Shacostrap\studio-fastflags.json`).
 pub fn studio_flags_path() -> PathBuf {
     settings::app_dir().join("studio-fastflags.json")
 }
 
-/// Separate Studio Mods folder (`%APPDATA%\Muttstrap\StudioMods\`).
+/// Separate Studio Mods folder (`%APPDATA%\Shacostrap\StudioMods\`).
 pub fn studio_mods_dir() -> PathBuf {
     settings::app_dir().join("StudioMods")
 }
@@ -106,7 +106,7 @@ pub fn newest_studio_build(root: &Path) -> Option<PathBuf> {
     best.map(|(_, exe)| exe)
 }
 
-/// Finds Muttstrap's isolated `RobloxStudioBeta.exe`, falling back to stock `%LOCALAPPDATA%\Roblox\Versions`.
+/// Finds Shacostrap's isolated `RobloxStudioBeta.exe`, falling back to stock `%LOCALAPPDATA%\Roblox\Versions`.
 pub fn find_studio() -> Option<PathBuf> {
     if let Some(root) = studio_root() {
         if let Some(exe) = newest_studio_build(&root) {
@@ -161,7 +161,7 @@ pub fn parse_studio_cli(args: &[String]) -> Option<Vec<String>> {
 }
 
 /// Registers or unregisters opt-in `roblox-studio:` and `roblox-studio-auth:` protocol handlers.
-/// Only unregisters handlers that point to Muttstrap (never clobbers stock Roblox Studio).
+/// Only unregisters handlers that point to Shacostrap (never clobbers stock Roblox Studio).
 pub fn sync_protocol_handler(store: &Settings) {
     let opted_in = store.get_bool("studioProtocolInterceptionEnabled", false);
     let Ok(exe) = std::env::current_exe() else { return };
@@ -174,14 +174,14 @@ pub fn sync_protocol_handler(store: &Settings) {
             }
         } else {
             let cur = win::reparse::query_hkcu_sz(&cmd_key, "");
-            if cur.is_some_and(|c| c.to_ascii_lowercase().contains("muttstrap")) {
+            if cur.is_some_and(|c| c.to_ascii_lowercase().contains("Shacostrap")) {
                 let _ = win::reparse::delete_hkcu_tree(&format!(r"Software\Classes\{scheme}"));
             }
         }
     }
 }
 
-/// Writes `%APPDATA%\Muttstrap\studio-fastflags.json` (if present) into `<studio_build>\ClientSettings\ClientAppSettings.json`.
+/// Writes `%APPDATA%\Shacostrap\studio-fastflags.json` (if present) into `<studio_build>\ClientSettings\ClientAppSettings.json`.
 pub fn apply_studio_flags(build_dir: &Path) -> Result<usize, String> {
     let src = studio_flags_path();
     let user_json = fs::read_to_string(&src).unwrap_or_else(|_| "{}".into());

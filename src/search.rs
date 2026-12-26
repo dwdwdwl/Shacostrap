@@ -13,7 +13,7 @@ struct SearchEntry {
     is_page: bool,
 }
 
-/// All nav pages, the FastFlag Editor (page 15), and direct feature shortcuts across Muttstrap v1.0.
+/// All nav pages, the FastFlag Editor (page 15), and direct feature shortcuts across Shacostrap v1.0.
 const ENTRIES: &[SearchEntry] = &[
     // Primary pages in nav order
     SearchEntry { page: 0, label: "Home", keywords: &["friends", "join game", "continue playing", "launch"], is_page: true },
@@ -189,7 +189,7 @@ mod tests {
         use slint::Model;
         i_slint_backend_testing::init_no_event_loop();
         let app = AppWindow::new().unwrap();
-        let store = Arc::new(Settings::open(std::env::temp_dir().join("muttstrap-search-unused.json")));
+        let store = Arc::new(Settings::open(std::env::temp_dir().join("Shacostrap-search-unused.json")));
         wire(&app, &store);
         app.invoke_search_edited("cons".into());
         let hits = app.get_search_hits();

@@ -22,7 +22,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     WM_CONTEXTMENU, WM_DESTROY, WM_LBUTTONDBLCLK, WM_RBUTTONUP, WNDCLASSW,
 };
 
-pub const APP_USER_MODEL_ID: &str = "Muttstrap.App";
+pub const APP_USER_MODEL_ID: &str = "Shacostrap.App";
 
 const TRAY_UID: u32 = 1;
 const WM_TRAYICON: u32 = WM_APP + 42;
@@ -65,8 +65,8 @@ pub struct TrayDisplayState {
 impl Default for TrayDisplayState {
     fn default() -> Self {
         Self {
-            tooltip: "Muttstrap".into(),
-            header: "Muttstrap — Idle".into(),
+            tooltip: "Shacostrap".into(),
+            header: "Shacostrap — Idle".into(),
             in_game: false,
             can_copy_link: false,
         }
@@ -112,8 +112,8 @@ fn copy_wide_into(dst: &mut [u16], src: &str) {
     }
 }
 
-/// Sets the process-wide Windows 11 AppUserModelID (`Muttstrap.App`) so notifications and taskbar
-/// grouping bind cleanly to Muttstrap's Start Menu shortcut.
+/// Sets the process-wide Windows 11 AppUserModelID (`Shacostrap.App`) so notifications and taskbar
+/// grouping bind cleanly to Shacostrap's Start Menu shortcut.
 pub fn set_app_user_model_id(app_id: &str) {
     let w = wide_str(app_id);
     // SAFETY: `w` is NUL-terminated UTF-16 alive for the synchronous Shell32 call.
@@ -242,7 +242,7 @@ fn show_context_menu(hwnd: HWND) {
         };
         add_item(MF_STRING | MF_GRAYED, 0, &display.header);
         AppendMenuW(menu, MF_SEPARATOR, 0, ptr::null());
-        add_item(MF_STRING, CMD_OPEN as usize, "Open Muttstrap");
+        add_item(MF_STRING, CMD_OPEN as usize, "Open Shacostrap");
         add_item(
             MF_STRING | if display.in_game { 0 } else { MF_GRAYED },
             CMD_SERVER_DETAILS as usize,
@@ -263,7 +263,7 @@ fn show_context_menu(hwnd: HWND) {
         add_item(MF_STRING, CMD_LAUNCH_STUDIO as usize, "Launch Roblox Studio");
         add_item(MF_STRING, CMD_KILL_ROBLOX as usize, "Close Running Roblox");
         AppendMenuW(menu, MF_SEPARATOR, 0, ptr::null());
-        add_item(MF_STRING, CMD_QUIT as usize, "Quit Muttstrap");
+        add_item(MF_STRING, CMD_QUIT as usize, "Quit Shacostrap");
 
         let mut pt = POINT { x: 0, y: 0 };
         GetCursorPos(&mut pt);
@@ -366,7 +366,7 @@ impl TrayHandle {
             // SAFETY: standard Win32 message-only window registration and message loop.
             unsafe {
                 let hinstance: HINSTANCE = GetModuleHandleW(ptr::null());
-                let class_name = wide_str("MuttstrapTrayHiddenWnd");
+                let class_name = wide_str("ShacostrapTrayHiddenWnd");
                 let wc = WNDCLASSW {
                     lpfnWndProc: Some(tray_wnd_proc),
                     hInstance: hinstance,
@@ -380,7 +380,7 @@ impl TrayHandle {
                     return;
                 }
 
-                let title = wide_str("MuttstrapTray");
+                let title = wide_str("ShacostrapTray");
                 let hwnd = CreateWindowExW(
                     0,
                     class_name.as_ptr(),
@@ -443,7 +443,7 @@ impl TrayHandle {
         }
     }
 
-    /// Shows a native Windows 11 notification toast tied to Muttstrap's tray icon.
+    /// Shows a native Windows 11 notification toast tied to Shacostrap's tray icon.
     pub fn show_toast(&self, title: &str, body: &str) {
         {
             let mut g = shared().lock().unwrap_or_else(|p| p.into_inner());

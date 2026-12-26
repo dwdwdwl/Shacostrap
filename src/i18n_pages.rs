@@ -15,7 +15,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_upd_now(g("upd_now"));
     tr.set_upd_downloading(g("upd_downloading"));
     tr.set_abt_build_companion_diagnostics(g("abt_build_companion_diagnostics"));
-    tr.set_abt_code_and_feature_ideas_muttstrap(g("abt_code_and_feature_ideas_muttstrap"));
+    tr.set_abt_code_and_feature_ideas_Shacostrap(g("abt_code_and_feature_ideas_Shacostrap"));
     tr.set_abt_common_questions(g("abt_common_questions"));
     tr.set_abt_community_links(g("abt_community_links"));
     tr.set_abt_core_flow(g("abt_core_flow"));
@@ -23,10 +23,10 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_abt_faq(g("abt_faq"));
     tr.set_abt_github_page(g("abt_github_page"));
     tr.set_abt_how_to_use(g("abt_how_to_use"));
-    tr.set_abt_how_to_use_muttstrap(g("abt_how_to_use_muttstrap"));
+    tr.set_abt_how_to_use_Shacostrap(g("abt_how_to_use_Shacostrap"));
     tr.set_abt_join(g("abt_join"));
     tr.set_abt_link_tba(g("abt_link_tba"));
-    tr.set_abt_made_by_muttstrap(g("abt_made_by_muttstrap"));
+    tr.set_abt_made_by_Shacostrap(g("abt_made_by_Shacostrap"));
     tr.set_abt_quick_start(g("abt_quick_start"));
     tr.set_abt_source(g("abt_source"));
     tr.set_abt_straight_answers_from_the_discord(g("abt_straight_answers_from_the_discord"));
@@ -34,8 +34,8 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_abt_version_profiles_fastflag_editor(g("abt_version_profiles_fastflag_editor"));
     tr.set_abt_windows_11_x64_native_rust(g("abt_windows_11_x64_native_rust"));
     tr.set_appr_create_a_windows_shortcut_that(g("appr_create_a_windows_shortcut_that"));
-    tr.set_appr_launch_muttstrap_automatically_into_the(g("appr_launch_muttstrap_automatically_into_the"));
-    tr.set_appr_start_muttstrap_with_windows(g("appr_start_muttstrap_with_windows"));
+    tr.set_appr_launch_Shacostrap_automatically_into_the(g("appr_launch_Shacostrap_automatically_into_the"));
+    tr.set_appr_start_Shacostrap_with_windows(g("appr_start_Shacostrap_with_windows"));
     tr.set_appr_switch_color_palette_live_across(g("appr_switch_color_palette_live_across"));
     tr.set_appr_visual_theme_for_the_roblox(g("appr_visual_theme_for_the_roblox"));
     tr.set_appr_windows_11_dwm_mica_or(g("appr_windows_11_dwm_mica_or"));
@@ -71,7 +71,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_con_runtime_log(g("con_runtime_log"));
     tr.set_con_search_activity_logs(g("con_search_activity_logs"));
     tr.set_con_session_server_history(g("con_session_server_history"));
-    tr.set_ff_allow_muttstrap_to_manage_fast(g("ff_allow_muttstrap_to_manage_fast"));
+    tr.set_ff_allow_Shacostrap_to_manage_fast(g("ff_allow_Shacostrap_to_manage_fast"));
     tr.set_ff_anti_aliasing_quality_msaa(g("ff_anti_aliasing_quality_msaa"));
     tr.set_ff_control_how_detailed_meshes_appear(g("ff_control_how_detailed_meshes_appear"));
     tr.set_ff_disable_player_shadows(g("ff_disable_player_shadows"));
@@ -93,7 +93,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_ffe_available(g("ffe_available"));
     tr.set_ffe_edit_flag(g("ffe_edit_flag"));
     tr.set_ffe_export_merged(g("ffe_export_merged"));
-    tr.set_ffe_export_merged_json_muttstrap_ffm(g("ffe_export_merged_json_muttstrap_ffm"));
+    tr.set_ffe_export_merged_json_Shacostrap_ffm(g("ffe_export_merged_json_Shacostrap_ffm"));
     tr.set_ffe_flag_name(g("ffe_flag_name"));
     tr.set_ffe_hybrid_fastflag_inspector_ready(g("ffe_hybrid_fastflag_inspector_ready"));
     tr.set_ffe_import(g("ffe_import"));
@@ -230,12 +230,12 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_home_sign_in_via_accounts_to(g("home_sign_in_via_accounts_to"));
     tr.set_home_sub_places(g("home_sub_places"));
     tr.set_home_version_profile(g("home_version_profile"));
-    tr.set_home_your_password_never_reaches_muttstrap(g("home_your_password_never_reaches_muttstrap"));
+    tr.set_home_your_password_never_reaches_Shacostrap(g("home_your_password_never_reaches_Shacostrap"));
     tr.set_int_activity_tracking(g("int_activity_tracking"));
     tr.set_int_add_integration(g("int_add_integration"));
     tr.set_int_adds_a_join_server_button(g("int_adds_a_join_server_button"));
     tr.set_int_allow_activity_joining(g("int_allow_activity_joining"));
-    tr.set_int_allows_muttstrap_to_detect_the(g("int_allows_muttstrap_to_detect_the"));
+    tr.set_int_allows_Shacostrap_to_detect_the(g("int_allows_Shacostrap_to_detect_the"));
     tr.set_int_auto_close(g("int_auto_close"));
     tr.set_int_auto_rejoin_on_disconnect(g("int_auto_rejoin_on_disconnect"));
     tr.set_int_automatically_launch_external_apps_alongside(g("int_automatically_launch_external_apps_alongside"));
@@ -307,7 +307,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_mac_unbound(g("mac_unbound"));
     tr.set_mac_xz_skill_chord_hotkey(g("mac_xz_skill_chord_hotkey"));
     tr.set_mod_bundled_2006_2013_choose_classic(g("mod_bundled_2006_2013_choose_classic"));
-    tr.set_mod_bundled_muttstrap_change_the_shift(g("mod_bundled_muttstrap_change_the_shift"));
+    tr.set_mod_bundled_Shacostrap_change_the_shift(g("mod_bundled_Shacostrap_change_the_shift"));
     tr.set_mod_bundled_replaces_content_sounds_ouch(g("mod_bundled_replaces_content_sounds_ouch"));
     tr.set_mod_configure_application_parameters_such_as(g("mod_configure_application_parameters_such_as"));
     tr.set_mod_custom_file_needed_for_presets(g("mod_custom_file_needed_for_presets"));
@@ -358,7 +358,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_opt_restart_required(g("opt_restart_required"));
     tr.set_opt_revert_restores_every_change_made(g("opt_revert_restores_every_change_made"));
     tr.set_opt_revert_to_default(g("opt_revert_to_default"));
-    tr.set_opt_safe_roblox_muttstrap_cache_cleanup(g("opt_safe_roblox_muttstrap_cache_cleanup"));
+    tr.set_opt_safe_roblox_Shacostrap_cache_cleanup(g("opt_safe_roblox_Shacostrap_cache_cleanup"));
     tr.set_opt_search(g("opt_search"));
     tr.set_opt_tile_roblox(g("opt_tile_roblox"));
     tr.set_opt_window_tiler(g("opt_window_tiler"));
@@ -397,13 +397,13 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_set_companion_coexistence(g("set_companion_coexistence"));
     tr.set_set_creates_importbackup_snapshot_first_then(g("set_creates_importbackup_snapshot_first_then"));
     tr.set_set_custom_folder_or_json_path(g("set_custom_folder_or_json_path"));
-    tr.set_set_disable_muttstrap_handler(g("set_disable_muttstrap_handler"));
+    tr.set_set_disable_Shacostrap_handler(g("set_disable_Shacostrap_handler"));
     tr.set_set_dismiss(g("set_dismiss"));
     tr.set_set_downloads_cache(g("set_downloads_cache"));
     tr.set_set_existing_bootstrapper_configuration_detected(g("set_existing_bootstrapper_configuration_detected"));
     tr.set_set_fastflags_strips_senderrate_fps_flags(g("set_fastflags_strips_senderrate_fps_flags"));
     tr.set_set_flag_merge_priority(g("set_flag_merge_priority"));
-    tr.set_set_force_muttstrap_live_engine(g("set_force_muttstrap_live_engine"));
+    tr.set_set_force_Shacostrap_live_engine(g("set_force_Shacostrap_live_engine"));
     tr.set_set_hide_disk_cleanup(g("set_hide_disk_cleanup"));
     tr.set_set_hide_place_and_account_details(g("set_hide_place_and_account_details"));
     tr.set_set_http_cache(g("set_http_cache"));
@@ -416,7 +416,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_set_intercept_roblox_studio_protocol_links(g("set_intercept_roblox_studio_protocol_links"));
     tr.set_set_interval_s(g("set_interval_s"));
     tr.set_set_keep_a_windows_11_notification(g("set_keep_a_windows_11_notification"));
-    tr.set_set_keep_existing_muttstrap_values_on(g("set_keep_existing_muttstrap_values_on"));
+    tr.set_set_keep_existing_Shacostrap_values_on(g("set_keep_existing_Shacostrap_values_on"));
     tr.set_set_keeps_deployment_channel_on_live(g("set_keeps_deployment_channel_on_live"));
     tr.set_set_launching(g("set_launching"));
     tr.set_set_limits_roblox_to_30_fps(g("set_limits_roblox_to_30_fps"));
@@ -426,7 +426,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_set_manual_proxy_url(g("set_manual_proxy_url"));
     tr.set_set_merge(g("set_merge"));
     tr.set_set_mods_blocks_clientappsettings_json_exe(g("set_mods_blocks_clientappsettings_json_exe"));
-    tr.set_set_muttstrap_updates(g("set_muttstrap_updates"));
+    tr.set_set_Shacostrap_updates(g("set_Shacostrap_updates"));
     tr.set_set_network_proxy_windows_11_winhttp(g("set_network_proxy_windows_11_winhttp"));
     tr.set_set_no_external_bootstrapper_configs_auto(g("set_no_external_bootstrapper_configs_auto"));
     tr.set_set_open_disk_cleanup(g("set_open_disk_cleanup"));
@@ -434,7 +434,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_set_overwrite(g("set_overwrite"));
     tr.set_set_preserve_clientappsettings_json(g("set_preserve_clientappsettings_json"));
     tr.set_set_preserve_globalbasicsettings_xml(g("set_preserve_globalbasicsettings_xml"));
-    tr.set_set_protocol_conflict_both_muttstrap_and(g("set_protocol_conflict_both_muttstrap_and"));
+    tr.set_set_protocol_conflict_both_Shacostrap_and(g("set_protocol_conflict_both_Shacostrap_and"));
     tr.set_set_reapply_hotkey_f1_f12_a(g("set_reapply_hotkey_f1_f12_a"));
     tr.set_set_refresh_sizes(g("set_refresh_sizes"));
     tr.set_set_replace(g("set_replace"));
@@ -451,7 +451,7 @@ pub fn apply(tr: &Tr<'_>, g: impl Fn(&str) -> SharedString) {
     tr.set_set_temp_roblox_folders(g("set_temp_roblox_folders"));
     tr.set_set_truncate_robloxcookies_dat_to_0(g("set_truncate_robloxcookies_dat_to_0"));
     tr.set_set_version_profiles(g("set_version_profiles"));
-    tr.set_set_website_play_opens_muttstrap_and(g("set_website_play_opens_muttstrap_and"));
+    tr.set_set_website_play_opens_Shacostrap_and(g("set_website_play_opens_Shacostrap_and"));
     tr.set_shop_accessories(g("shop_accessories"));
     tr.set_shop_animations(g("shop_animations"));
     tr.set_shop_best_selling(g("shop_best_selling"));

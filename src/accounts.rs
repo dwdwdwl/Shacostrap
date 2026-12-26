@@ -98,7 +98,7 @@ impl From<&StoredAccount> for AccountSummary {
     }
 }
 
-/// DPAPI-backed store for `%APPDATA%\Muttstrap\accounts.json`.
+/// DPAPI-backed store for `%APPDATA%\Shacostrap\accounts.json`.
 pub struct AccountStore {
     path: PathBuf,
     vault: AccountVault,
@@ -298,7 +298,7 @@ impl AccountStore {
 
 // ---- Strict `https://*.roblox.com` HTTP guard ----
 
-/// Hard host allowlist: cookies may ONLY ever leave Muttstrap toward `https://roblox.com` or `https://*.roblox.com`.
+/// Hard host allowlist: cookies may ONLY ever leave Shacostrap toward `https://roblox.com` or `https://*.roblox.com`.
 pub fn is_allowed_cookie_url(url: &str) -> bool {
     let Some(rest) = url.strip_prefix("https://") else {
         return false;
@@ -534,7 +534,7 @@ struct CreateLoginResp {
     expiration_time: String,
 }
 
-/// Starts a Roblox Cross-Device Login session. User's password never touches Muttstrap.
+/// Starts a Roblox Cross-Device Login session. User's password never touches Shacostrap.
 pub fn start_cross_device_login() -> Result<DeviceLoginChallenge, String> {
     let resp = post_roblox_csrf(CREATE_LOGIN_URL, "{}")?;
     let dto: CreateLoginResp = resp.into_json().map_err(|e| format!("Invalid login challenge response: {e}"))?;
@@ -880,7 +880,7 @@ mod tests {
     use super::*;
 
     fn tmp_accounts(name: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("muttstrap-accounts-{name}-{}.json", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-accounts-{name}-{}.json", std::process::id()));
         let _ = fs::remove_file(&p);
         p
     }

@@ -1154,7 +1154,7 @@ pub fn stop_watchdog() {
     WATCHDOG_STOP.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
-/// Exports the currently loaded/discovered Layer 2 offsets into `%APPDATA%\Muttstrap\exports\offsets.<fmt>`.
+/// Exports the currently loaded/discovered Layer 2 offsets into `%APPDATA%\Shacostrap\exports\offsets.<fmt>`.
 pub fn export_active_offsets(fmt: &str) -> Result<std::path::PathBuf, String> {
     let loaded = active_offsets()
         .lock()
@@ -1220,7 +1220,7 @@ mod tests {
 
     #[test]
     fn readiness_and_watchdog_abort_on_cancel_exit_or_ffm_yield() {
-        let store = Settings::open(std::env::temp_dir().join("muttstrap_wd_nonexistent.json"));
+        let store = Settings::open(std::env::temp_dir().join("Shacostrap_wd_nonexistent.json"));
         store.set("liveWatchdogIntervalSecs", Value::from(0));
         assert_eq!(watchdog_interval_secs(&store), 2);
         store.set("liveWatchdogIntervalSecs", Value::from(999));
@@ -1306,7 +1306,7 @@ mod tests {
 
     #[test]
     fn standalone_defaults_case_insensitive_lookup_and_type_inference() {
-        let store = Settings::open(std::env::temp_dir().join("muttstrap_live_defaults_nonexistent.json"));
+        let store = Settings::open(std::env::temp_dir().join("Shacostrap_live_defaults_nonexistent.json"));
         assert!(is_enabled(&store), "liveFastFlagInjectionEnabled must default ON for standalone use");
         assert!(store.switch(crate::settings::LIVE_WATCHDOG), "LIVE_WATCHDOG must default ON");
 
@@ -1330,7 +1330,7 @@ mod tests {
 
     #[test]
     fn clean_dump_backup_and_guard_restore_clientapp_settings() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-cs-bak-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-cs-bak-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let existing = dir.join("existing.json");

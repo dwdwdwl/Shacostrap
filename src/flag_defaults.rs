@@ -1,5 +1,5 @@
-//! Schema-v2 real shipped-default capture store (`%APPDATA%\Muttstrap\flag_defaults.json`).
-//! Captures untouched Roblox default flag values per build GUID before Muttstrap writes any live
+//! Schema-v2 real shipped-default capture store (`%APPDATA%\Shacostrap\flag_defaults.json`).
+//! Captures untouched Roblox default flag values per build GUID before Shacostrap writes any live
 //! FastFlag so "Revert Live Defaults" always restores authentic values rather than guessing `0`/`False`.
 use crate::offset_discovery::{DiscoveredFlag, FlagValueType};
 use crate::settings;
@@ -147,7 +147,7 @@ mod tests {
 
     #[test]
     fn ffm_flag_defaults_v2_loads_matching_build_and_rejects_v1() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-ffm-fdef-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-ffm-fdef-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
@@ -173,7 +173,7 @@ mod tests {
 
     #[test]
     fn captures_real_defaults_per_build_and_skips_unknown() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-fdef-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-fdef-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("flag_defaults.json");

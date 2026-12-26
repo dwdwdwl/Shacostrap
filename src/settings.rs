@@ -1,4 +1,4 @@
-//! `%APPDATA%\Muttstrap\settings.json` — ported from Masterstrap's AppSettings model (MIT, see
+//! `%APPDATA%\Shacostrap\settings.json` — ported from Masterstrap's AppSettings model (MIT, see
 //! THIRD_PARTY_NOTICES.md): schemaless object, unknown keys kept, setters only touch memory, `save()`
 //! merges pending keys over a fresh read of the file and writes atomically, and an unreadable file is
 //! never overwritten.
@@ -115,13 +115,13 @@ impl Settings {
     }
 }
 
-/// `%APPDATA%\Muttstrap` — every Muttstrap file lives here.
+/// `%APPDATA%\Shacostrap` — every Shacostrap file lives here.
 pub fn app_dir() -> PathBuf {
     std::env::var_os("APPDATA")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("AppData").join("Roaming")))
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("Muttstrap")
+        .join("Shacostrap")
 }
 
 pub(crate) fn write_atomic(p: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -146,7 +146,7 @@ pub(crate) fn write_atomic(p: &Path, bytes: &[u8]) -> io::Result<()> {
 
 /// An on/off setting: (settings.json key, default when the key is missing).
 pub type Switch = (&'static str, bool);
-/// "Allow Muttstrap to manage Fast Flags" (FastFlag page)
+/// "Allow Shacostrap to manage Fast Flags" (FastFlag page)
 pub const MANAGE_FAST_FLAGS: Switch = ("allowManageFastFlags", true);
 /// "Channel": keep Roblox on the LIVE channel (Settings page)
 pub const FORCE_LIVE_CHANNEL: Switch = ("forceLiveClientChannelEnabled", true);
@@ -156,15 +156,15 @@ pub const MULTI_INSTANCE: Switch = ("multiInstanceEnabled", false);
 pub const CONFIRM_LAUNCHES: Switch = ("confirmLaunches", false);
 /// "Background updates": start the installed build now, install a Roblox update for next time (Settings page)
 pub const BACKGROUND_UPDATES: Switch = ("backgroundUpdatesEnabled", false);
-/// "Launch via Muttstrap": roblox:// links open Muttstrap instead of Roblox (Settings page)
+/// "Launch via Shacostrap": roblox:// links open Shacostrap instead of Roblox (Settings page)
 pub const PROTOCOL_INTERCEPTION: Switch = ("isProtocolInterceptionEnabled", true);
 /// FFM Companion mode: auto-detect ~/.FFlagManager, reuse caches, yield conflicting live loops
 pub const FFM_COMPANION: Switch = ("ffmCompanionEnabled", true);
-/// Manual override: run Muttstrap Layer 2 live writer even while FFM.exe is active
-pub const FFM_FORCE_LIVE: Switch = ("ffmForceMuttstrapLive", false);
+/// Manual override: run Shacostrap Layer 2 live writer even while FFM.exe is active
+pub const FFM_FORCE_LIVE: Switch = ("ffmForceShacostrapLive", false);
 /// Expose ~/.FFlagManager/presets.json live inside Presets page
 pub const FFM_SYNC_PRESETS: Switch = ("ffmSyncPresets", true);
-/// Flag merge priority key: "ffm_wins" (default) | "muttstrap_wins" | "off"
+/// Flag merge priority key: "ffm_wins" (default) | "Shacostrap_wins" | "off"
 pub const FFM_MERGE_MODE_KEY: &str = "ffmFlagMergeMode";
 /// Layer 2 live in-memory FastFlag injection (standalone without FFM; yields while FFM runs)
 pub const LIVE_FAST_FLAGS: Switch = ("liveFastFlagInjectionEnabled", true);
@@ -185,7 +185,7 @@ pub const FFM_NOTICE_ACK: Switch = ("ffmNoticeAck", false);
 pub const VANILLA_NO_FLAGS: Switch = ("vanillaNoFlagsLaunch", false);
 /// Hide FastFlag prefixes (`FFlag`, `DFInt`, ...) visually in the FastFlag Editor list while keeping canonical keys on disk
 pub const COMPACT_FLAG_NAMES: Switch = ("compactFlagNames", false);
-/// Primary FastFlag Injector: `false` = Muttstrap owns ClientAppSettings.json & live memory; `true` = FFM owns them
+/// Primary FastFlag Injector: `false` = Shacostrap owns ClientAppSettings.json & live memory; `true` = FFM owns them
 pub const PRIMARY_INJECTOR_FFM: Switch = ("primaryFastFlagInjectorFfm", false);
 
 impl Settings {
@@ -218,7 +218,7 @@ mod tests {
     use serde_json::json;
 
     fn tmp(name: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("muttstrap-settings-{name}-{}.json", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-settings-{name}-{}.json", std::process::id()));
         let _ = fs::remove_file(&p);
         p
     }

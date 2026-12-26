@@ -1,4 +1,4 @@
-//! Available FastFlag catalog powered by Muttstrap's local Self-Dumper (`offset_loader` / `offset_discovery`),
+//! Available FastFlag catalog powered by Shacostrap's local Self-Dumper (`offset_loader` / `offset_discovery`),
 //! bundled offline baseline (`assets/allowlist.json`), Layer-2 Live Memory offset lookup, and
 //! FlagEditor conflict inspector.
 use crate::fastflags::{self, Flags};
@@ -402,7 +402,7 @@ fn refresh_via_self_dumper(weak: slint::Weak<AppWindow>, store: Arc<Settings>) {
     });
 }
 
-/// Loads cached available flags synchronously from Muttstrap's local Self-Dumper / disk caches.
+/// Loads cached available flags synchronously from Shacostrap's local Self-Dumper / disk caches.
 /// Zero external offset APIs are ever contacted.
 /// Most rows the flag browser shows at once (typing more narrows the list).
 const BROWSE_LIMIT: usize = 300;
@@ -435,8 +435,8 @@ pub fn wire_browser(app: &AppWindow) {
         let note = if ok { format!("Copied {name}") } else { "Could not copy to the clipboard.".into() };
         app.global::<FlagEditor>().set_browse_note(note.into());
     });
-    // Dev aid: MUTTSTRAP_DEV_BROWSE=<query> opens the browser with that search (for snapshots).
-    if let Ok(q) = std::env::var("MUTTSTRAP_DEV_BROWSE") {
+    // Dev aid: Shacostrap_DEV_BROWSE=<query> opens the browser with that search (for snapshots).
+    if let Ok(q) = std::env::var("Shacostrap_DEV_BROWSE") {
         e.set_browse_query(q.into());
         e.set_browse_open(true);
         e.invoke_browse_search();
@@ -537,7 +537,7 @@ mod tests {
             "Available Flags: 3 loaded (version-2c6fd5e09aaf4cfa)"
         );
 
-        let dir = std::env::temp_dir().join(format!("muttstrap-kf-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-kf-cache-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let cache = dir.join("known-flags-cache.json");
         save_cache(&cache, &set).unwrap();
@@ -552,7 +552,7 @@ mod tests {
 
     #[test]
     fn inspect_conflicts_catches_unknown_and_shadow_sources() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-kf-inspect-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-kf-inspect-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let sp = dir.join("settings.json");

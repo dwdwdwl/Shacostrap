@@ -330,19 +330,19 @@ component MacroGuide inherits Rectangle {
         }
 
         GuideH { text: "What is a macro?"; }
-        GuideP { text: "A macro presses keys for you. You press one hotkey and Muttstrap presses a whole sequence (a combo, a double jump, fast clicks) at exactly the same speed every time. It only works while Roblox is the window you are using: click any other window and it stops at once and lets go of every key."; }
+        GuideP { text: "A macro presses keys for you. You press one hotkey and Shacostrap presses a whole sequence (a combo, a double jump, fast clicks) at exactly the same speed every time. It only works while Roblox is the window you are using: click any other window and it stops at once and lets go of every key."; }
 
         GuideH { text: "Make your first macro (7 steps)"; }
         GuideStep { n: "1"; text: "Click \"+ Create macro\" at the top. A new card appears and is selected."; }
         GuideStep { n: "2"; text: "Type a name, pick a card colour and (if you like) a picture, then press \"Save name & colour\"."; }
         GuideStep { n: "3"; text: "In Actions there is an example action. Type the key you want to press in its Hotkey box, for example F, F6 or Ctrl+E."; }
-        GuideStep { n: "4"; text: "Write the script: what Muttstrap should press. Example: tq,40 w60 te means tap Q (held 40 ms), wait 60 ms, tap E. Press Apply."; }
+        GuideStep { n: "4"; text: "Write the script: what Shacostrap should press. Example: tq,40 w60 te means tap Q (held 40 ms), wait 60 ms, tap E. Press Apply."; }
         GuideStep { n: "5"; text: "Pick a mode: Once, Hold or Toggle (explained below)."; }
         GuideStep { n: "6"; text: "Press Turn ON (or the OFF pill on the card). Only one card can be ON at a time; turning another one ON switches."; }
         GuideStep { n: "7"; text: "Start Roblox any way you like (Play button, Save and Launch, or the website). Click into the game and press your hotkey."; }
 
         GuideH { text: "Script words"; }
-        GuideP { text: "A script is a list of words separated by spaces. Muttstrap does them left to right. Key names: letters a-z, numbers 0-9, f1-f24, space, shift, ctrl, alt, tab, enter, esc, up, down, left, right, and more."; }
+        GuideP { text: "A script is a list of words separated by spaces. Shacostrap does them left to right. Key names: letters a-z, numbers 0-9, f1-f24, space, shift, ctrl, alt, tab, enter, esc, up, down, left, right, and more."; }
         GuideWord { word: "tKEY"; meaning: "Tap a key: press it and let go (held about 35 ms)."; example: "tq   tspace   tf1"; }
         GuideWord { word: "tKEY,MS"; meaning: "Tap and hold for MS milliseconds before letting go."; example: "tq,80"; }
         GuideWord { word: "dKEY  uKEY"; meaning: "Hold a key down / let it go. Use them around other words to keep a key held."; example: "ds tq,35 us"; }
@@ -360,7 +360,7 @@ component MacroGuide inherits Rectangle {
         GuideRecipe { title: "Dash combo"; mode: "Once"; script: "dw tq,35 uw w60 ds tq,35 us"; note: "Hold W + dash, then hold S + dash."; }
 
         GuideH { text: "Good to know"; }
-        GuideP { text: "• Hotkeys must be keyboard keys (no mouse buttons). Don't put the hotkey itself inside a Hold script.\n• Keys you are physically holding are never released by a macro.\n• Macros keep working after Roblox starts, also when you start from the website: Muttstrap waits in the system tray until Roblox closes.\n• Export saves the macro as a .json file you can share (the picture is not included). Import loads one.\n• Some games ban macros in their rules. Use them where they're allowed."; }
+        GuideP { text: "• Hotkeys must be keyboard keys (no mouse buttons). Don't put the hotkey itself inside a Hold script.\n• Keys you are physically holding are never released by a macro.\n• Macros keep working after Roblox starts, also when you start from the website: Shacostrap waits in the system tray until Roblox closes.\n• Export saves the macro as a .json file you can share (the picture is not included). Import loads one.\n• Some games ban macros in their rules. Use them where they're allowed."; }
 
         GuideH { text: "Not working?"; }
         GuideP { text: "1. Is the card ON (green pill)?  2. Is Roblox the active window (click into the game)?  3. Is the hotkey written right (F6, Ctrl+E, Space)?  4. Read the line under the card title: errors show there in red.  5. The Console page shows \"Macro\" lines when the engine starts or stops."; }

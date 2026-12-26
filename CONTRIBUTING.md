@@ -1,17 +1,17 @@
-# Contributing to Muttstrap
+# Contributing to Shacostrap
 
-Thank you for helping improve Muttstrap (https://github.com/4anti/Muttstrap)! This guide covers project structure, local verification, architectural rules, and the release workflow.
+Thank you for helping improve Shacostrap (https://github.com/4anti/Shacostrap)! This guide covers project structure, local verification, architectural rules, and the release workflow.
 
 ## Prerequisites & Local Commands
 
 You need **Windows 10/11 (x64)** and **stable Rust** via [rustup](https://rustup.rs) (MSVC toolchain; `rc.exe` from the Windows SDK is detected automatically if installed).
 
 ```powershell
-cargo run                                  # Debug UI build (skips HKCU protocol registration unless MUTTSTRAP_DEV_REGISTER=1)
+cargo run                                  # Debug UI build (skips HKCU protocol registration unless Shacostrap_DEV_REGISTER=1)
 cargo test --all-targets                   # Main crate unit + Slint UI wiring tests (offline, never launches Roblox)
 cargo clippy --all-targets -- -D warnings  # Strict lints across app + tests
 cargo run -- --self-check                  # Deterministic offline integration self-check
-cargo build --release                      # Single standalone binary -> target/release/muttstrap.exe
+cargo build --release                      # Single standalone binary -> target/release/Shacostrap.exe
 ```
 
 If you change the lightweight web installer under `installer/`:
@@ -36,7 +36,7 @@ The first Slint compilation takes a couple of minutes; incremental builds afterw
 | `ui/i18n.slint` | `Tr` localization global populated across 26 languages | Do not add partial translations |
 | `ui/icons.slint` | Generated vector icon components | Do not hand-edit |
 | `src/main.rs` | Startup dispatch, Save/Launch jobs, background autosave, window wiring | Rust |
-| `src/settings.rs`, `src/prefs.rs` | Atomic `settings.json` persistence (`%APPDATA%\Muttstrap\`) & `Prefs` synchronization | Preserves unknown keys |
+| `src/settings.rs`, `src/prefs.rs` | Atomic `settings.json` persistence (`%APPDATA%\Shacostrap\`) & `Prefs` synchronization | Preserves unknown keys |
 | `src/install.rs`, `src/roblox.rs`, `src/version_profiles.rs`, `src/bg_update.rs` | Roblox CDN downloads, MD5 verification, atomic profile isolation, and launch pipeline | Blocking calls run off UI thread |
 | `src/fastflags.rs`, `src/flag_editor.rs`, `src/flag_defaults.rs` | Layer-1 `ClientAppSettings.json` writer, user flag editor, and untouched shipped-default capture | Never passes private cookies |
 | `src/live_flags.rs`, `src/offset_discovery.rs`, `src/offset_loader.rs` | Standalone Layer-2 live memory FastFlag engine and multi-source offset loader | Safe process/memory guards |
@@ -49,7 +49,7 @@ The first Slint compilation takes a couple of minutes; incremental builds afterw
 | `src/log.rs`, `src/scrubber.rs`, `src/crash_analyzer.rs`, `src/health_check.rs` | Runtime console log, secret/path scrubber, diagnostics | Scrubs paths/tickets/cookies |
 | `src/updater.rs`, `src/first_run.rs`, `src/links.rs` | Signed auto-updater (`--update`), single-EXE install wizard, `roblox://` URI handling | HTTPS + SHA-256 + Ed25519 |
 | `src/win/` | **All Windows Win32 / COM / Registry / Memory API FFI** | Keep OS calls isolated here |
-| `installer/` | Standalone minimal `< 1 MB` WinHTTP + Ed25519 web installer (`MuttstrapSetup.exe`) | Downloads & verifies `Muttstrap.exe` |
+| `installer/` | Standalone minimal `< 1 MB` WinHTTP + Ed25519 web installer (`ShacostrapSetup.exe`) | Downloads & verifies `Shacostrap.exe` |
 | `assets/` | Icons, logos, game thumbnails, bundled classic sounds, allowlist, presets, 26 locales | Embedded or loaded cleanly |
 
 ## Common Contributions
@@ -83,11 +83,11 @@ The first Slint compilation takes a couple of minutes; incremental builds afterw
 - Colors, fonts, and metrics live in `ui/theme.slint`; logos and icons live in `assets/`.
 - Retain `LICENSE` (MIT) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in redistributions and forks.
 - Keep Slint's `AboutSlint` credit visible in `ui/pages/about.slint` (or equivalent attribution per [Slint's license terms](https://slint.dev/terms-and-conditions)).
-- Override update/link endpoints cleanly in forks via `MUTTSTRAP_RELEASE_API_URL`, `MUTTSTRAP_ED25519_PUBKEY_HEX`, `MUTTSTRAP_LINK_GITHUB`, and `MUTTSTRAP_LINK_DISCORD`.
+- Override update/link endpoints cleanly in forks via `Shacostrap_RELEASE_API_URL`, `Shacostrap_ED25519_PUBKEY_HEX`, `Shacostrap_LINK_GITHUB`, and `Shacostrap_LINK_DISCORD`.
 
 ## Cutting a Release (Maintainers)
 
 1. Update `version` in both `Cargo.toml` and `installer/Cargo.toml` to the new `X.Y.Z`.
 2. Add a `## vX.Y.Z` section to `CHANGELOG.md` summarizing changes.
-3. Verify locally (`cargo test`, `clippy`, `--self-check`, release builds of both `Muttstrap.exe` and `MuttstrapSetup.exe`).
-4. Push `main` and a matching `vX.Y.Z` tag. `.github/workflows/release.yml` runs all checks, builds both binaries, generates `.sha256`, signs both artifacts with `MUTTSTRAP_SIGNING_KEY`, and publishes the GitHub Release using the matching `CHANGELOG.md` section as release notes.
+3. Verify locally (`cargo test`, `clippy`, `--self-check`, release builds of both `Shacostrap.exe` and `ShacostrapSetup.exe`).
+4. Push `main` and a matching `vX.Y.Z` tag. `.github/workflows/release.yml` runs all checks, builds both binaries, generates `.sha256`, signs both artifacts with `Shacostrap_SIGNING_KEY`, and publishes the GitHub Release using the matching `CHANGELOG.md` section as release notes.

@@ -49,9 +49,9 @@ jobs:
       - name: Checksums & stub size guardrail
         shell: pwsh
         run: |
-          $setup = Get-Item "installer\target\release\MuttstrapSetup.exe"
-          if ($setup.Length -ge 2MB) { throw "MuttstrapSetup.exe exceeded 2 MB ($($setup.Length) bytes)" }
-          foreach ($bin in @("target\release\Muttstrap.exe", "installer\target\release\MuttstrapSetup.exe")) {
+          $setup = Get-Item "installer\target\release\ShacostrapSetup.exe"
+          if ($setup.Length -ge 2MB) { throw "ShacostrapSetup.exe exceeded 2 MB ($($setup.Length) bytes)" }
+          foreach ($bin in @("target\release\Shacostrap.exe", "installer\target\release\ShacostrapSetup.exe")) {
             $name = Split-Path -Leaf $bin
             $hash = (Get-FileHash $bin -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $name" | Out-File -FilePath "$bin.sha256" -Encoding ascii -NoNewline
@@ -61,9 +61,9 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: muttstrap-windows-x64
+          name: Shacostrap-windows-x64
           path: |
-            target/release/Muttstrap.exe
-            target/release/Muttstrap.exe.sha256
-            installer/target/release/MuttstrapSetup.exe
-            installer/target/release/MuttstrapSetup.exe.sha256
+            target/release/Shacostrap.exe
+            target/release/Shacostrap.exe.sha256
+            installer/target/release/ShacostrapSetup.exe
+            installer/target/release/ShacostrapSetup.exe.sha256

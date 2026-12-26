@@ -98,7 +98,7 @@ pub fn describe_system_proxy() -> String {
 }
 
 fn resolve_pac_proxy(target_url: &str, auto_detect: bool, pac_url: Option<&str>) -> Option<String> {
-    let ua = wide_str("Muttstrap/1.0");
+    let ua = wide_str("Shacostrap/1.0");
     let target_w = wide_str(target_url);
     let pac_w = pac_url.map(wide_str);
     // SAFETY: standard WinHTTP session open/query/close lifecycle with all returned buffers freed.

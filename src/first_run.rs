@@ -1,4 +1,4 @@
-//! First-run self-installer (`%LOCALAPPDATA%\Muttstrap\Muttstrap.exe`) and safe `-uninstall`.
+//! First-run self-installer (`%LOCALAPPDATA%\Shacostrap\Shacostrap.exe`) and safe `-uninstall`.
 //!
 //! Automatically bypassed in debug builds, dev snapshots, and internal worker invocations so
 //! development runs and tests never move binaries or touch the user's real installation.
@@ -15,11 +15,11 @@ use std::thread;
 use std::time::Duration;
 
 const LOG_CAT: &str = "Installer";
-const UNINSTALL_REG_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Muttstrap";
+const UNINSTALL_REG_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Shacostrap";
 const RUN_ONCE_REG_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\RunOnce";
-const RUN_ONCE_CLEANUP_VALUE: &str = "MuttstrapCleanup";
+const RUN_ONCE_CLEANUP_VALUE: &str = "ShacostrapCleanup";
 const UNINSTALL_WAIT_MS: u32 = 15_000;
-const SHORTCUT_NAMES: [&str; 2] = ["Muttstrap.lnk", "Launch Roblox.lnk"];
+const SHORTCUT_NAMES: [&str; 2] = ["Shacostrap.lnk", "Launch Roblox.lnk"];
 const BYPASS_FLAGS: [&str; 10] = [
     "--no-installer",
     "--portable",
@@ -71,14 +71,14 @@ pub fn wants_silent(args: &[String]) -> bool {
     })
 }
 
-/// True when `--purge-userdata` was passed to remove `%APPDATA%\Muttstrap` on uninstall.
+/// True when `--purge-userdata` was passed to remove `%APPDATA%\Shacostrap` on uninstall.
 pub fn wants_purge_userdata(args: &[String]) -> bool {
     args.iter().any(|a| a.trim().eq_ignore_ascii_case("--purge-userdata"))
 }
 
-/// Installed binary path: `%LOCALAPPDATA%\Muttstrap\Muttstrap.exe`.
+/// Installed binary path: `%LOCALAPPDATA%\Shacostrap\Shacostrap.exe`.
 pub fn installed_exe_path() -> Option<PathBuf> {
-    roblox::local_dir().map(|d| d.join("Muttstrap.exe"))
+    roblox::local_dir().map(|d| d.join("Shacostrap.exe"))
 }
 
 /// True when argv contains any flag that must bypass first-run installation.
@@ -180,7 +180,7 @@ pub fn write_uninstall_reg_entries(subkey: &str, install_dir: &Path, installed_e
     let display_icon = format!("{exe_str},0");
     let uninstall_cmd = format!("\"{exe_str}\" -uninstall");
 
-    win::reparse::set_and_verify_hkcu_sz(subkey, "DisplayName", "Muttstrap")?;
+    win::reparse::set_and_verify_hkcu_sz(subkey, "DisplayName", "Shacostrap")?;
     win::reparse::set_and_verify_hkcu_sz(subkey, "DisplayVersion", env!("CARGO_PKG_VERSION"))?;
     win::reparse::set_and_verify_hkcu_sz(subkey, "InstallLocation", &install_loc)?;
     win::reparse::set_and_verify_hkcu_sz(subkey, "DisplayIcon", &display_icon)?;
@@ -208,17 +208,17 @@ fn detected_bootstrappers_note() -> String {
 
 fn existing_installed_exe(default_dir: &Path, recorded_dir: Option<&Path>) -> Option<PathBuf> {
     recorded_dir
-        .map(|d| d.join("Muttstrap.exe"))
+        .map(|d| d.join("Shacostrap.exe"))
         .filter(|p| p.is_file())
         .or_else(|| {
-            let candidate = default_dir.join("Muttstrap.exe");
+            let candidate = default_dir.join("Shacostrap.exe");
             candidate.is_file().then_some(candidate)
         })
 }
 
 fn format_already_installed_note(installed_exe: &Path) -> String {
     format!(
-        "Muttstrap is already installed at {} — click Install to update/repair it, or Run Portable to launch directly without installing.",
+        "Shacostrap is already installed at {} — click Install to update/repair it, or Run Portable to launch directly without installing.",
         installed_exe.display()
     )
 }
@@ -226,11 +226,11 @@ fn format_already_installed_note(installed_exe: &Path) -> String {
 fn format_install_copy_error(installed_exe: &Path, err: &io::Error) -> String {
     if err.kind() == io::ErrorKind::PermissionDenied {
         format!(
-            "Could not install Muttstrap to {} ({err}).\n\nClose any running Muttstrap instances (check the system tray) or temporarily pause antivirus scanning, then try again.",
+            "Could not install Shacostrap to {} ({err}).\n\nClose any running Shacostrap instances (check the system tray) or temporarily pause antivirus scanning, then try again.",
             installed_exe.display()
         )
     } else {
-        format!("Could not install Muttstrap: {err}")
+        format!("Could not install Shacostrap: {err}")
     }
 }
 
@@ -298,11 +298,11 @@ fn prompt_installer_wizard(default_dir: &Path, existing_installed: Option<&Path>
     std::mem::replace(&mut *guard, InstallerChoice::Cancel)
 }
 
-/// Ensures Muttstrap is installed inside `%LOCALAPPDATA%\Muttstrap\Muttstrap.exe` (or user-chosen
+/// Ensures Shacostrap is installed inside `%LOCALAPPDATA%\Shacostrap\Shacostrap.exe` (or user-chosen
 /// folder via the first-run setup wizard). Returns `Some(exit_code)` when it handled installation
 /// or cancellation, or `None` to continue normal startup in the current process.
 pub fn ensure_installed(args: &[String]) -> Option<i32> {
-    let has_snapshot = std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some();
+    let has_snapshot = std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some();
     if should_bypass_installer(cfg!(debug_assertions), has_snapshot, args) {
         return None;
     }
@@ -356,19 +356,19 @@ pub fn ensure_installed(args: &[String]) -> Option<i32> {
         }
     };
 
-    let installed_exe = opts.install_dir.join("Muttstrap.exe");
+    let installed_exe = opts.install_dir.join("Shacostrap.exe");
     if !win::same_exe_path(&current_exe, &installed_exe) {
-        let closed = win::close_other_muttstrap(std::process::id(), &installed_exe);
+        let closed = win::close_other_Shacostrap(std::process::id(), &installed_exe);
         if closed > 0 {
             log::line(
                 LOG_CAT,
-                &format!("Closed {closed} running Muttstrap instance(s) before updating."),
+                &format!("Closed {closed} running Shacostrap instance(s) before updating."),
             );
         }
         if let Err(e) = copy_file_atomic(&current_exe, &installed_exe) {
             log::line(LOG_CAT, &format!("First-run install copy failed: {e}"));
             win::show_error(
-                "Muttstrap Installer",
+                "Shacostrap Installer",
                 &format_install_copy_error(&installed_exe, &e),
             );
             return Some(1);
@@ -420,10 +420,10 @@ pub fn ensure_installed(args: &[String]) -> Option<i32> {
     }
 }
 
-/// True ONLY when a protocol handler's `shell\open\command` points to Muttstrap (so uninstall
+/// True ONLY when a protocol handler's `shell\open\command` points to Shacostrap (so uninstall
 /// never clobbers Bloxstrap, Fishstrap, or stock Roblox).
-pub fn command_belongs_to_muttstrap(command: Option<&str>) -> bool {
-    command.is_some_and(|c| c.to_ascii_lowercase().contains("muttstrap"))
+pub fn command_belongs_to_Shacostrap(command: Option<&str>) -> bool {
+    command.is_some_and(|c| c.to_ascii_lowercase().contains("Shacostrap"))
 }
 
 fn find_uninstall_worker_pid(args: &[String]) -> Option<u32> {
@@ -451,7 +451,7 @@ fn shortcut_search_dirs() -> Vec<PathBuf> {
     }
     if let Some(appdata) = std::env::var_os("APPDATA") {
         let programs = PathBuf::from(appdata).join(r"Microsoft\Windows\Start Menu\Programs");
-        dirs.push(programs.join("Muttstrap"));
+        dirs.push(programs.join("Shacostrap"));
         dirs.push(programs);
     }
     dirs
@@ -474,13 +474,13 @@ fn remove_protocol_handlers_if_owned() {
     for scheme in links::SCHEMES {
         let cmd_key = format!(r"Software\Classes\{scheme}\shell\open\command");
         let current_cmd = win::reparse::query_hkcu_sz(&cmd_key, "");
-        if command_belongs_to_muttstrap(current_cmd.as_deref()) {
+        if command_belongs_to_Shacostrap(current_cmd.as_deref()) {
             let tree = format!(r"Software\Classes\{scheme}");
             if let Err(e) = win::reparse::delete_hkcu_tree(&tree) {
                 log::line(LOG_CAT, &format!("Could not delete protocol key {scheme}: {e}"));
             }
         } else {
-            log::line(LOG_CAT, &format!("Leaving {scheme}: protocol handler intact (not owned by Muttstrap)."));
+            log::line(LOG_CAT, &format!("Leaving {scheme}: protocol handler intact (not owned by Shacostrap)."));
         }
     }
 }
@@ -540,10 +540,10 @@ pub fn handle_uninstall(args: &[String]) -> Option<i32> {
     let Ok(current_exe) = std::env::current_exe() else {
         return Some(1);
     };
-    let temp_dir = std::env::temp_dir().join("MuttstrapUninstall");
-    let worker_exe = temp_dir.join("MuttstrapUninstall.exe");
+    let temp_dir = std::env::temp_dir().join("ShacostrapUninstall");
+    let worker_exe = temp_dir.join("ShacostrapUninstall.exe");
     if let Err(e) = copy_file_atomic(&current_exe, &worker_exe) {
-        win::show_error("Muttstrap Uninstall", &format!("Could not prepare uninstaller: {e}"));
+        win::show_error("Shacostrap Uninstall", &format!("Could not prepare uninstaller: {e}"));
         return Some(1);
     }
 
@@ -556,7 +556,7 @@ pub fn handle_uninstall(args: &[String]) -> Option<i32> {
     match cmd.spawn() {
         Ok(_) => Some(0),
         Err(e) => {
-            win::show_error("Muttstrap Uninstall", &format!("Could not start uninstaller worker: {e}"));
+            win::show_error("Shacostrap Uninstall", &format!("Could not start uninstaller worker: {e}"));
             Some(1)
         }
     }
@@ -595,7 +595,7 @@ fn run_uninstall_worker(parent_pid: u32, purge_userdata: bool) -> i32 {
     }
     if let Some(custom_dir) = recorded_install_dir {
         if roblox::local_dir().as_deref() != Some(custom_dir.as_path())
-            && custom_dir.join("Muttstrap.exe").exists()
+            && custom_dir.join("Shacostrap.exe").exists()
         {
             remove_dir_with_retries(&custom_dir, "custom install folder");
         }
@@ -605,7 +605,7 @@ fn run_uninstall_worker(parent_pid: u32, purge_userdata: bool) -> i32 {
         remove_dir_with_retries(&app_dir, "AppData user data folder");
     }
 
-    let temp_uninstall_dir = std::env::temp_dir().join("MuttstrapUninstall");
+    let temp_uninstall_dir = std::env::temp_dir().join("ShacostrapUninstall");
     let cleanup_cmd = format!("cmd.exe /c rmdir /s /q \"{}\"", temp_uninstall_dir.display());
     if let Err(e) = win::reparse::set_and_verify_hkcu_sz(RUN_ONCE_REG_KEY, RUN_ONCE_CLEANUP_VALUE, &cleanup_cmd) {
         log::line(LOG_CAT, &format!("Could not schedule RunOnce cleanup: {e}"));
@@ -640,49 +640,49 @@ mod tests {
 
     #[test]
     fn install_dir_containment_checks_boundaries_case_insensitively() {
-        let dir = Path::new(r"C:\Users\Alex\AppData\Local\Muttstrap");
+        let dir = Path::new(r"C:\Users\Alex\AppData\Local\Shacostrap");
         assert!(is_inside_install_dir(
-            Path::new(r"c:\users\alex\appdata\local\muttstrap\Muttstrap.exe"),
+            Path::new(r"c:\users\alex\appdata\local\Shacostrap\Shacostrap.exe"),
             dir
         ));
         assert!(!is_inside_install_dir(
-            Path::new(r"C:\Users\Alex\AppData\Local\Muttstrap2\Muttstrap.exe"),
+            Path::new(r"C:\Users\Alex\AppData\Local\Shacostrap2\Shacostrap.exe"),
             dir
         ));
-        assert!(!is_inside_install_dir(Path::new(r"C:\Users\Alex\Downloads\Muttstrap.exe"), dir));
+        assert!(!is_inside_install_dir(Path::new(r"C:\Users\Alex\Downloads\Shacostrap.exe"), dir));
     }
 
     #[test]
     fn protocol_ownership_guard_never_clobbers_other_bootstrappers() {
-        assert!(command_belongs_to_muttstrap(Some(
-            r#""C:\Users\a\AppData\Local\Muttstrap\Muttstrap.exe" "%1""#
+        assert!(command_belongs_to_Shacostrap(Some(
+            r#""C:\Users\a\AppData\Local\Shacostrap\Shacostrap.exe" "%1""#
         )));
-        assert!(command_belongs_to_muttstrap(Some(r#""D:\MUTTSTRAP\app.exe" "%1""#)));
-        assert!(!command_belongs_to_muttstrap(Some(
+        assert!(command_belongs_to_Shacostrap(Some(r#""D:\Shacostrap\app.exe" "%1""#)));
+        assert!(!command_belongs_to_Shacostrap(Some(
             r#""C:\Users\a\AppData\Local\Bloxstrap\Bloxstrap.exe" "%1""#
         )));
-        assert!(!command_belongs_to_muttstrap(Some(
+        assert!(!command_belongs_to_Shacostrap(Some(
             r#""C:\Users\a\AppData\Local\Roblox\Versions\version-123\RobloxPlayerBeta.exe" %1"#
         )));
-        assert!(!command_belongs_to_muttstrap(None));
+        assert!(!command_belongs_to_Shacostrap(None));
     }
 
     #[test]
     fn uninstall_registry_metadata_and_atomic_copy_work() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-firstrun-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-firstrun-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
         let src = dir.join("source.bin");
-        let dst = dir.join("dest").join("Muttstrap.exe");
+        let dst = dir.join("dest").join("Shacostrap.exe");
         fs::write(&src, b"fake-binary-payload").unwrap();
         copy_file_atomic(&src, &dst).unwrap();
         assert_eq!(fs::read(&dst).unwrap(), b"fake-binary-payload");
 
-        let subkey = format!(r"Software\MuttstrapTest\Uninstall_{}", std::process::id());
+        let subkey = format!(r"Software\ShacostrapTest\Uninstall_{}", std::process::id());
         let _ = win::reparse::delete_hkcu_tree(&subkey);
         write_uninstall_reg_entries(&subkey, &dir.join("dest"), &dst).unwrap();
-        assert_eq!(win::reparse::query_hkcu_sz(&subkey, "DisplayName").as_deref(), Some("Muttstrap"));
+        assert_eq!(win::reparse::query_hkcu_sz(&subkey, "DisplayName").as_deref(), Some("Shacostrap"));
         assert_eq!(
             win::reparse::query_hkcu_sz(&subkey, "DisplayVersion").as_deref(),
             Some(env!("CARGO_PKG_VERSION"))
@@ -708,7 +708,7 @@ mod tests {
             }
         }
 
-        let dir = std::env::temp_dir().join(format!("muttstrap-lock-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-lock-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
@@ -721,36 +721,36 @@ mod tests {
         copy_file_atomic(&src_ro, &dst_ro).unwrap();
         assert_eq!(fs::read(&dst_ro).unwrap(), b"updated-payload");
 
-        // 2. Running target binary locks dst until close_other_muttstrap terminates it.
+        // 2. Running target binary locks dst until close_other_Shacostrap terminates it.
         let windir = std::env::var_os("WINDIR").expect("WINDIR");
         let cmd_exe = PathBuf::from(windir).join("System32").join("cmd.exe");
-        let target_exe = dir.join(format!("MuttstrapLockTest_{}.exe", std::process::id()));
+        let target_exe = dir.join(format!("ShacostrapLockTest_{}.exe", std::process::id()));
         fs::copy(&cmd_exe, &target_exe).unwrap();
 
         let mut child = KillGuard(Some(
             win::spawn_hidden_piped(&target_exe, &["/D", "/Q"]).expect("spawn locked target"),
         ));
         let child_pid = child.0.as_ref().unwrap().id();
-        // Calling close_other_muttstrap with child_pid excluded must leave it alive (self-protection).
-        assert_eq!(win::close_other_muttstrap(child_pid, &target_exe), 0);
+        // Calling close_other_Shacostrap with child_pid excluded must leave it alive (self-protection).
+        assert_eq!(win::close_other_Shacostrap(child_pid, &target_exe), 0);
         assert!(win::is_pid_alive(child_pid));
 
         // Closing via current PID terminates the running target and releases the image lock.
-        assert_eq!(win::close_other_muttstrap(std::process::id(), &target_exe), 1);
+        assert_eq!(win::close_other_Shacostrap(std::process::id(), &target_exe), 1);
         let _ = child.0.take().unwrap().wait();
         assert!(!win::is_pid_alive(child_pid));
 
         let replacement = dir.join("replacement.bin");
-        fs::write(&replacement, b"fresh-muttstrap-bytes").unwrap();
+        fs::write(&replacement, b"fresh-Shacostrap-bytes").unwrap();
         copy_file_atomic(&replacement, &target_exe).unwrap();
-        assert_eq!(fs::read(&target_exe).unwrap(), b"fresh-muttstrap-bytes");
+        assert_eq!(fs::read(&target_exe).unwrap(), b"fresh-Shacostrap-bytes");
 
         fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn existing_install_detection_and_error_hints_work() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-existing-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-existing-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let default_dir = dir.join("default");
         let custom_dir = dir.join("custom");
@@ -758,11 +758,11 @@ mod tests {
         fs::create_dir_all(&custom_dir).unwrap();
 
         assert_eq!(existing_installed_exe(&default_dir, None), None);
-        let default_exe = default_dir.join("Muttstrap.exe");
+        let default_exe = default_dir.join("Shacostrap.exe");
         fs::write(&default_exe, b"exe").unwrap();
         assert_eq!(existing_installed_exe(&default_dir, None), Some(default_exe.clone()));
 
-        let custom_exe = custom_dir.join("Muttstrap.exe");
+        let custom_exe = custom_dir.join("Shacostrap.exe");
         fs::write(&custom_exe, b"exe").unwrap();
         assert_eq!(
             existing_installed_exe(&default_dir, Some(&custom_dir)),

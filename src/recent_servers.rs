@@ -1,5 +1,5 @@
 //! Home "Recent servers": the last servers joined, read from Roblox's own Player logs, so joins from any
-//! launcher (website, FFM, Muttstrap) show up: game picture, place / universe / server ids, when, where
+//! launcher (website, FFM, Shacostrap) show up: game picture, place / universe / server ids, when, where
 //! and how long you played. Each row rejoins that exact server through Home's Play.
 use crate::activity::{self, LogEvent};
 use crate::roblox_api::DecodedImage;
@@ -209,7 +209,7 @@ pub fn wire(app: &AppWindow) {
         crate::win::tray::copy_clipboard_text(&id);
     });
     // a dev snapshot renders one frame at once, so it waits for the rows
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some() {
         show_rows(app, load_rows());
     } else {
         refresh(app);
@@ -234,7 +234,7 @@ mod tests {
     fn reads_joins_newest_first_without_duplicates() {
         assert_eq!(stamp_unix("2026-11-29T20:43:53.123Z,0.1"), Some(1_795_985_033));
         assert_eq!(stamp_unix("20261129T204353Z"), Some(1_795_985_033));
-        let dir = std::env::temp_dir().join(format!("muttstrap-recent-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-recent-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let join = |t: &str, job: &str, place: i64| {
             format!("{t},0.1,abc,6 [FLog::Output] ! Joining game '{job}' place {place} at 10.1.2.3\n")

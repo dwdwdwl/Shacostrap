@@ -1,4 +1,4 @@
-//! Per-game auto-profiles (`%APPDATA%\Muttstrap\game-profiles.json`).
+//! Per-game auto-profiles (`%APPDATA%\Shacostrap\game-profiles.json`).
 //!
 //! Maps Roblox `place_id` -> optional FastFlag preset, macro profile, and live FPS cap.
 //! Respects `liveFastFlagInjectionEnabled` (never silently bypasses it), yields live writes
@@ -252,7 +252,7 @@ mod tests {
 
     #[test]
     fn game_profiles_apply_and_revert_across_join_teleport_disconnect() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-gprof-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-gprof-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("game-profiles.json");

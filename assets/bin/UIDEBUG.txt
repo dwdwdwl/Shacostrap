@@ -1,0 +1,177 @@
+[2026-12-25 22:18:30.040] ==== launch ====
+[2026-12-25 22:18:30.041] run(): exe=C:\Users\ROG\Downloads\Bootstrapper_v2,3.exe
+[2026-12-25 22:18:30.042] run(): webview2 runtime version: 159.0.4402.78
+[2026-12-25 22:18:31.304] setup: entered
+[2026-12-25 22:18:31.305] webview2: browser accelerator keys disabled
+[2026-12-25 22:18:31.306] webview2 hooks: handlers attached
+[2026-12-25 22:18:31.308] setup: startup args handled
+[2026-12-25 22:18:31.310] setup: data dirs created
+[2026-12-25 22:18:31.311] setup: always-on-top restored
+[2026-12-25 22:18:31.311] window fit: user already has a saved size/scale, leaving it alone
+[2026-12-25 22:18:31.312] setup: update check starting (blocking)
+[2026-12-25 22:18:31.313] updater: fetching manifest
+[2026-12-25 22:18:31.629] updater: manifest ok (version Some("0.1.9c"))
+[2026-12-25 22:18:31.725] updater: checking SolaraV3.dll
+[2026-12-25 22:18:31.944] updater: SolaraV3.dll up to date
+[2026-12-25 22:18:31.945] updater: SolaraV3.dll done
+[2026-12-25 22:18:31.945] updater: checking SolaraV3.exe
+[2026-12-25 22:18:32.257] updater: SolaraV3.exe hash mismatch (local differs), auto_update=true
+[2026-12-25 22:18:32.258] updater: downloading SolaraV3.exe
+[2026-12-25 22:18:37.956] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 22:18:38.100] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 22:18:38.102] updater: SolaraV3.exe done
+[2026-12-25 22:18:38.103] updater: checking SLaunch.exe
+[2026-12-25 22:18:38.108] updater: SLaunch.exe up to date
+[2026-12-25 22:18:38.108] updater: SLaunch.exe done
+[2026-12-25 22:18:38.109] updater: checking solara-mcp.exe
+[2026-12-25 22:18:38.115] updater: solara-mcp.exe up to date
+[2026-12-25 22:18:38.115] updater: solara-mcp.exe done
+[2026-12-25 22:18:38.116] setup: update check finished
+[2026-12-25 22:18:38.119] setup: writing startup asset
+[2026-12-25 22:18:38.125] asset: wrote embedded 200172 bytes to C:\Users\ROG\Downloads\bin\DLCTBL_FRTS
+[2026-12-25 22:18:38.125] setup: startup asset ready
+[2026-12-25 22:18:38.126] setup: no migration pending, loading DLL
+[2026-12-25 22:18:38.126] dll load: preparing SolaraV3.dll
+[2026-12-25 22:18:38.147] copy_dll: temp copy ready at C:\Users\ROG\Downloads\bin\dll\SolaraV3_loaded_1798233518127.dll
+[2026-12-25 22:18:38.149] start_solara: loading library C:\Users\ROG\Downloads\bin\dll\SolaraV3_loaded_1798233518127.dll
+[2026-12-25 22:18:38.364] events: DLL took the event sink
+[2026-12-25 22:18:38.364] start_solara: library loaded, resolving Start symbol
+[2026-12-25 22:18:38.364] start_solara: calling Start() with guid 1d1de017-32df-4520-b601-f4de774e0374
+[2026-12-25 22:18:39.040] start_solara: Start() returned 57108
+[2026-12-25 22:18:39.040] dll load: Start() returned bridge port 57108 — storing library handle
+[2026-12-25 22:18:39.040] post-load: we own port 57108 — bridge is up
+[2026-12-25 22:18:39.041] periodic check: spawning
+[2026-12-25 22:18:39.042] periodic check: task running
+[2026-12-25 22:18:39.041] periodic check: spawn returned
+[2026-12-25 22:18:39.042] setup: spawn_periodic_check returned
+[2026-12-25 22:18:39.044] setup: spawn_search_blacklist_fetch returned
+[2026-12-25 22:18:39.044] discord: init entered
+[2026-12-25 22:18:39.045] discord: setting read (enabled=false)
+[2026-12-25 22:18:39.045] discord: state managed
+[2026-12-25 22:18:39.046] discord: worker thread spawned
+[2026-12-25 22:18:39.046] discord: init returning
+[2026-12-25 22:18:39.046] setup: discord rpc initialized, setup returning Ok
+[2026-12-25 22:18:39.047] run event: ready
+[2026-12-25 22:18:39.073] discord: worker thread running
+[2026-12-25 22:18:39.216] webview page load started: http://tauri.localhost/
+[2026-12-25 22:18:39.232] search blacklist: loaded (2 keywords, 1 desc, 13 code, 0 patterns, 0 ids, 13 creators)
+[2026-12-25 22:18:39.635] webview page load finished: http://tauri.localhost/
+[2026-12-25 22:18:39.830] [frontend] boot: starting
+[2026-12-25 22:18:39.982] [frontend] boot: splash initialized
+[2026-12-25 22:18:40.052] [frontend] boot: custom themes loaded
+[2026-12-25 22:18:40.158] [frontend] boot: theme applied
+[2026-12-25 22:18:40.226] [frontend] scan_clients ok, 1 client(s)
+[2026-12-25 22:18:40.325] [frontend] boot: tabs restored, count: 0
+[2026-12-25 22:18:40.347] [frontend] boot: tabs rendered
+[2026-12-25 22:18:40.350] [frontend] boot: theme grid rendered
+[2026-12-25 22:18:40.351] [frontend] boot: booting monaco
+[2026-12-25 22:18:40.414] [frontend] boot: view restored
+[2026-12-25 22:18:40.415] [frontend] boot: complete, finishing splash
+[2026-12-25 22:18:42.807] [frontend] boot: splash finished
+[2026-12-25 22:18:42.809] [frontend] boot: checking legacy migration
+[2026-12-25 22:18:42.817] [frontend] boot: migration check done
+[2026-12-25 22:18:42.828] [frontend] boot: boot done
+[2026-12-25 22:23:36.015] [frontend] scan_clients ok, 0 client(s)
+[2026-12-25 22:23:39.046] periodic check: tick, running update check
+[2026-12-25 22:23:39.636] updater: downloading SolaraV3.exe
+[2026-12-25 22:23:46.116] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 22:23:46.241] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 22:23:46.257] periodic check: tick finished
+[2026-12-25 22:28:46.259] periodic check: tick, running update check
+[2026-12-25 22:28:46.815] updater: downloading SolaraV3.exe
+[2026-12-25 22:28:53.631] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 22:28:53.800] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 22:28:53.812] periodic check: tick finished
+[2026-12-25 22:33:24.907] [frontend] scan_clients ok, 1 client(s)
+[2026-12-25 22:33:53.819] periodic check: tick, running update check
+[2026-12-25 22:33:54.349] updater: downloading SolaraV3.exe
+[2026-12-25 22:34:00.309] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 22:34:00.643] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 22:34:00.656] periodic check: tick finished
+[2026-12-25 22:36:18.176] [frontend] scan_clients ok, 0 client(s)
+[2026-12-25 22:36:24.667] [frontend] scan_clients ok, 1 client(s)
+[2026-12-25 22:39:00.662] periodic check: tick, running update check
+[2026-12-25 22:39:01.462] updater: downloading SolaraV3.exe
+[2026-12-25 22:41:01.493] periodic check: tick finished
+[2026-12-25 22:46:01.502] periodic check: tick, running update check
+[2026-12-25 22:46:02.311] updater: downloading SolaraV3.exe
+[2026-12-25 22:46:09.165] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 22:46:09.432] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 22:46:09.479] periodic check: tick finished
+[2026-12-25 22:51:09.491] periodic check: tick, running update check
+[2026-12-25 22:51:10.267] updater: downloading SolaraV3.exe
+[2026-12-25 22:51:12.217] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 22:51:12.467] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 22:51:12.508] periodic check: tick finished
+[2026-12-25 22:56:12.520] periodic check: tick, running update check
+[2026-12-25 22:56:13.296] updater: downloading SolaraV3.exe
+[2026-12-25 22:56:15.299] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 22:56:15.613] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 22:56:15.636] periodic check: tick finished
+[2026-12-25 23:01:15.650] periodic check: tick, running update check
+[2026-12-25 23:01:16.568] updater: downloading SolaraV3.exe
+[2026-12-25 23:01:18.953] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:01:19.250] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:01:19.279] periodic check: tick finished
+[2026-12-25 23:06:19.288] periodic check: tick, running update check
+[2026-12-25 23:06:20.493] updater: downloading SolaraV3.exe
+[2026-12-25 23:06:22.677] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:06:23.499] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:06:23.540] periodic check: tick finished
+[2026-12-25 23:09:54.173] [frontend] scan_clients ok, 0 client(s)
+[2026-12-25 23:10:57.941] [frontend] scan_clients ok, 1 client(s)
+[2026-12-25 23:11:23.557] periodic check: tick, running update check
+[2026-12-25 23:11:24.269] updater: downloading SolaraV3.exe
+[2026-12-25 23:11:26.040] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:11:26.214] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:11:26.228] periodic check: tick finished
+[2026-12-25 23:16:26.246] periodic check: tick, running update check
+[2026-12-25 23:16:27.035] updater: downloading SolaraV3.exe
+[2026-12-25 23:16:29.052] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:16:29.309] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:16:29.340] periodic check: tick finished
+[2026-12-25 23:21:29.347] periodic check: tick, running update check
+[2026-12-25 23:21:30.175] updater: downloading SolaraV3.exe
+[2026-12-25 23:21:39.838] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:21:40.091] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:21:40.107] periodic check: tick finished
+[2026-12-25 23:26:40.114] periodic check: tick, running update check
+[2026-12-25 23:26:40.924] updater: downloading SolaraV3.exe
+[2026-12-25 23:26:43.022] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:26:43.280] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:26:43.303] periodic check: tick finished
+[2026-12-25 23:31:43.319] periodic check: tick, running update check
+[2026-12-25 23:31:44.188] updater: downloading SolaraV3.exe
+[2026-12-25 23:31:46.209] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:31:46.538] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:31:46.553] periodic check: tick finished
+[2026-12-25 23:36:46.568] periodic check: tick, running update check
+[2026-12-25 23:36:47.147] updater: downloading SolaraV3.exe
+[2026-12-25 23:36:49.186] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:36:49.449] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:36:49.478] periodic check: tick finished
+[2026-12-25 23:41:49.482] periodic check: tick, running update check
+[2026-12-25 23:41:50.248] updater: downloading SolaraV3.exe
+[2026-12-25 23:41:53.068] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:41:53.261] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:41:53.282] periodic check: tick finished
+[2026-12-25 23:46:53.287] periodic check: tick, running update check
+[2026-12-25 23:46:54.056] updater: downloading SolaraV3.exe
+[2026-12-25 23:46:56.038] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:46:56.407] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:46:56.419] periodic check: tick finished
+[2026-12-25 23:51:56.429] periodic check: tick, running update check
+[2026-12-25 23:51:57.114] updater: downloading SolaraV3.exe
+[2026-12-25 23:51:59.121] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:51:59.340] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:51:59.354] periodic check: tick finished
+[2026-12-25 23:56:59.366] periodic check: tick, running update check
+[2026-12-25 23:57:00.211] updater: downloading SolaraV3.exe
+[2026-12-25 23:57:02.031] updater: SolaraV3.exe downloaded (21761024 bytes), verifying hash
+[2026-12-25 23:57:02.311] updater: SolaraV3.exe written to C:\Users\ROG\Downloads\bin\SolaraV3.exe.tmp
+[2026-12-25 23:57:02.328] periodic check: tick finished
+[2026-12-25 23:58:06.439] window 'main': close requested
+[2026-12-25 23:58:06.460] window 'main': destroyed
+[2026-12-25 23:58:06.558] run event: exit requested (code None)
+[2026-12-25 23:58:06.641] run event: exit (clean shutdown)
+[2026-12-25 23:58:06.641] exit: terminating process to guarantee DLL threads stop

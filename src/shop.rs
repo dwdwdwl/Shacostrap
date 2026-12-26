@@ -1,6 +1,6 @@
 //! 100% free Roblox Catalog browser for `ShopPage`.
 //! Uses unauthenticated `https://` GET requests only (zero cookies, zero paywalls),
-//! disk-caches 150x150 PNG thumbnails in `%LOCALAPPDATA%\Muttstrap\image-cache\shop\`,
+//! disk-caches 150x150 PNG thumbnails in `%LOCALAPPDATA%\Shacostrap\image-cache\shop\`,
 //! and provides an offline sample fallback when network requests are unavailable.
 use crate::links;
 use crate::settings;
@@ -228,13 +228,13 @@ pub fn parse_thumbnails_json(json: &str) -> HashMap<u64, String> {
     parse_thumbnails_with_pending(json).0
 }
 
-/// Disk cache directory `%LOCALAPPDATA%\Muttstrap\image-cache\shop`.
+/// Disk cache directory `%LOCALAPPDATA%\Shacostrap\image-cache\shop`.
 pub fn cache_dir() -> PathBuf {
     std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("AppData").join("Local")))
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("Muttstrap")
+        .join("Shacostrap")
         .join("image-cache")
         .join("shop")
 }
@@ -343,7 +343,7 @@ fn rgba_to_slint_image(w: u32, h: u32, rgba: &[u8]) -> Image {
     Image::from_rgba8(buf)
 }
 
-const SHOP_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Muttstrap/1.0";
+const SHOP_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Shacostrap/1.0";
 
 fn http_agent() -> ureq::Agent {
     crate::http::build_agent(
@@ -508,7 +508,7 @@ fn trigger_fetch(weak: &slint::Weak<AppWindow>, category: Category, query: Strin
     }
 
     // Never hit the network during headless dev snapshots
-    if std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some() {
+    if std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some() {
         let (tr, bs, nw) = offline_samples(category, &query);
         if let Some(a) = weak.upgrade() {
             set_rows_in_ui(&a, &tr, &bs, &nw, &HashMap::new(), "", false);
@@ -638,7 +638,7 @@ pub fn wire(app: &AppWindow) {
         }
     });
 
-    if !cfg!(test) && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if !cfg!(test) && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         trigger_fetch(&app.as_weak(), Category::All, String::new());
     }
 }

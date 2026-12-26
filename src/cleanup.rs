@@ -1,4 +1,4 @@
-//! Selective Roblox & Muttstrap cache cleaner (`CleanupEngine`).
+//! Selective Roblox & Shacostrap cache cleaner (`CleanupEngine`).
 //! Supports selective checkboxes (`logs`, `http_cache`, `shader_cache`, `temp_roblox`, `downloads_cache`)
 //! while preserving `GlobalBasicSettings_*.xml` and `ClientAppSettings.json` (<= 16 MiB) in memory
 //! across directory cleans. Never spoofs MAC/MachineGuid and never touches browser cookies.
@@ -43,7 +43,7 @@ impl Default for CleanupOptions {
 pub struct CleanupRoots {
     pub local_roblox: Option<PathBuf>,
     pub roaming_roblox: Option<PathBuf>,
-    pub local_muttstrap: Option<PathBuf>,
+    pub local_Shacostrap: Option<PathBuf>,
     pub temp_dir: PathBuf,
 }
 
@@ -54,7 +54,7 @@ impl CleanupRoots {
         Self {
             local_roblox: local.map(|d| d.join("Roblox")),
             roaming_roblox: roaming.map(|d| d.join("Roblox")),
-            local_muttstrap: roblox::local_dir(),
+            local_Shacostrap: roblox::local_dir(),
             temp_dir: std::env::temp_dir(),
         }
     }
@@ -129,7 +129,7 @@ fn target_dirs_for(opts: &CleanupOptions, roots: &CleanupRoots) -> Vec<PathBuf> 
         }
     }
     if opts.downloads_cache {
-        if let Some(m) = &roots.local_muttstrap {
+        if let Some(m) = &roots.local_Shacostrap {
             dirs.push(m.join("Downloads"));
         }
         if let Some(r) = &roots.local_roblox {
@@ -412,23 +412,23 @@ mod tests {
 
     #[test]
     fn selective_cleanup_only_deletes_checked_categories_and_preserves_configs() {
-        let base = std::env::temp_dir().join(format!("muttstrap-cleanup-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("Shacostrap-cleanup-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
 
         let local_roblox = base.join("Local").join("Roblox");
         let roaming_roblox = base.join("Roaming").join("Roblox");
-        let local_muttstrap = base.join("Local").join("Muttstrap");
+        let local_Shacostrap = base.join("Local").join("Shacostrap");
         let temp_dir = base.join("Temp");
 
         let logs = local_roblox.join("logs");
         let http = local_roblox.join("http");
         let shaders = local_roblox.join("ShaderCache");
         let temp_rbx = temp_dir.join("RobloxTemp123");
-        let dl_cache = local_muttstrap.join("Downloads");
+        let dl_cache = local_Shacostrap.join("Downloads");
         let gbs = local_roblox.join("GlobalBasicSettings_13.xml");
         let cas_in_http = http.join("ClientAppSettings.json");
         let cas_std = local_roblox.join("ClientSettings").join("ClientAppSettings.json");
-        let version_keep = local_muttstrap.join("version").join("version-keep").join("RobloxPlayerBeta.exe");
+        let version_keep = local_Shacostrap.join("version").join("version-keep").join("RobloxPlayerBeta.exe");
 
         for d in [&logs, &http, &shaders, &temp_rbx, &dl_cache, cas_std.parent().unwrap(), version_keep.parent().unwrap()] {
             fs::create_dir_all(d).unwrap();
@@ -448,7 +448,7 @@ mod tests {
         let roots = CleanupRoots {
             local_roblox: Some(local_roblox.clone()),
             roaming_roblox: Some(roaming_roblox),
-            local_muttstrap: Some(local_muttstrap),
+            local_Shacostrap: Some(local_Shacostrap),
             temp_dir,
         };
 
@@ -487,7 +487,7 @@ mod tests {
 
     #[test]
     fn skips_preserving_files_larger_than_16mib() {
-        let base = std::env::temp_dir().join(format!("muttstrap-cleanup-cap-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("Shacostrap-cleanup-cap-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let logs = base.join("Local").join("Roblox").join("logs");
         fs::create_dir_all(&logs).unwrap();
@@ -499,7 +499,7 @@ mod tests {
         let roots = CleanupRoots {
             local_roblox: Some(base.join("Local").join("Roblox")),
             roaming_roblox: None,
-            local_muttstrap: None,
+            local_Shacostrap: None,
             temp_dir: base.join("Temp"),
         };
         let opts = CleanupOptions {

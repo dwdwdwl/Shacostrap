@@ -68,7 +68,7 @@ export global SettingsBridge {
 
     // FFM Companion Bridge state
     in-out property <string> ffm-status-badge: "Not Installed (Standalone)";
-    in-out property <string> ffm-status-detail: "Optional — Muttstrap injects FastFlags in memory standalone. Install FFM (~/.FFlagManager) only if you want companion mode.";
+    in-out property <string> ffm-status-detail: "Optional — Shacostrap injects FastFlags in memory standalone. Install FFM (~/.FFlagManager) only if you want companion mode.";
     in-out property <bool> ffm-connected: false;
     in-out property <bool> ffm-protocol-conflict: false;
     // FFM is set to open roblox-player: links itself (auto-launch / bootstrapper fix mode)
@@ -77,7 +77,7 @@ export global SettingsBridge {
     // FFM found and not yet dealt with: red halo here, red ping on the Settings nav item
     in-out property <bool> ffm-attention: false;
     // Background FFM Conflict Dialog state (mirrored by ui/ffm_conflict.slint FfmConflictState)
-    in-out property <int> ffm-conflict-mode: 0; // 0 = closed, 1 = FFM is primary, 2 = Muttstrap is primary & FFM running
+    in-out property <int> ffm-conflict-mode: 0; // 0 = closed, 1 = FFM is primary, 2 = Shacostrap is primary & FFM running
     in-out property <string> ffm-conflict-context: "";
     in-out property <string> ffm-conflict-status: "";
     in-out property <bool> ffm-conflict-busy: false;
@@ -92,7 +92,7 @@ export global SettingsBridge {
     callback ack-ffm-notice();
     callback ffm-conflict-dismiss();
     callback ffm-conflict-close-ffm();
-    callback ffm-conflict-switch-muttstrap();
+    callback ffm-conflict-switch-Shacostrap();
     callback ffm-conflict-keep-ffm();
     callback ffm-conflict-ignore-session();
     callback open-versions-manager();
@@ -308,7 +308,7 @@ export component SettingsPage inherits VerticalLayout {
         SetRow {
             title: Tr.lbl-launch-via;
             help: Tr.help-set-website-play;
-            description: Tr.set-website-play-opens-muttstrap-and;
+            description: Tr.set-website-play-opens-Shacostrap-and;
             Toggle { checked <=> Prefs.protocol-interception; }
         }
         SetRow {
@@ -511,7 +511,7 @@ export component SettingsPage inherits VerticalLayout {
                                 spacing: 7px;
                                 alignment: start;
                                 Text {
-                                    text: "Muttstrap opens Roblox links";
+                                    text: "Shacostrap opens Roblox links";
                                     color: Theme.text;
                                     font-size: 11px;
                                     font-weight: 700;
@@ -523,8 +523,8 @@ export component SettingsPage inherits VerticalLayout {
                             }
                             Text {
                                 text: SettingsBridge.ffm-protocol-conflict
-                                    ? "Both Muttstrap and FFM want to open roblox-player links. Turn this OFF to let FFM do it, or keep it ON and turn auto-launch off in FFM."
-                                    : (Prefs.protocol-interception ? "ON: website Play buttons start Roblox through Muttstrap." : "OFF: website Play buttons go to FFM / Roblox. Muttstrap still works from its own Play button.");
+                                    ? "Both Shacostrap and FFM want to open roblox-player links. Turn this OFF to let FFM do it, or keep it ON and turn auto-launch off in FFM."
+                                    : (Prefs.protocol-interception ? "ON: website Play buttons start Roblox through Shacostrap." : "OFF: website Play buttons go to FFM / Roblox. Shacostrap still works from its own Play button.");
                                 color: SettingsBridge.ffm-protocol-conflict ? #fde68a : Theme.text-muted;
                                 font-size: 10.5px;
                                 wrap: word-wrap;
@@ -539,7 +539,7 @@ export component SettingsPage inherits VerticalLayout {
                         }
                     }
                 }
-                // Primary FastFlag Injector selector (Muttstrap vs FFM)
+                // Primary FastFlag Injector selector (Shacostrap vs FFM)
                 Rectangle {
                     border-radius: 5px;
                     background: #ffffff08;
@@ -578,7 +578,7 @@ export component SettingsPage inherits VerticalLayout {
                             spacing: 6px;
                             alignment: center;
                             ModePill {
-                                text: "Muttstrap";
+                                text: "Shacostrap";
                                 active: !Prefs.primary-injector-ffm;
                                 clicked => {
                                     Prefs.primary-injector-ffm = false;
@@ -628,8 +628,8 @@ export component SettingsPage inherits VerticalLayout {
                             text: Prefs.ffm-merge-mode;
                             clicked => {
                                 if (Prefs.ffm-merge-mode == "FFM Wins") {
-                                    Prefs.ffm-merge-mode = "Muttstrap Wins";
-                                } else if (Prefs.ffm-merge-mode == "Muttstrap Wins") {
+                                    Prefs.ffm-merge-mode = "Shacostrap Wins";
+                                } else if (Prefs.ffm-merge-mode == "Shacostrap Wins") {
                                     Prefs.ffm-merge-mode = "Off";
                                 } else {
                                     Prefs.ffm-merge-mode = "FFM Wins";
@@ -640,7 +640,7 @@ export component SettingsPage inherits VerticalLayout {
                     HorizontalLayout {
                         horizontal-stretch: 1;
                         spacing: 8px;
-                        HorizontalLayout { horizontal-stretch: 1; spacing: 6px; alignment: start; Text { text: Tr.set-force-muttstrap-live-engine; color: Theme.text-soft; font-size: 11px; vertical-alignment: center; } VerticalLayout { alignment: center; HelpTip { text: Tr.help-set-force-live-engine; } } }
+                        HorizontalLayout { horizontal-stretch: 1; spacing: 6px; alignment: start; Text { text: Tr.set-force-Shacostrap-live-engine; color: Theme.text-soft; font-size: 11px; vertical-alignment: center; } VerticalLayout { alignment: center; HelpTip { text: Tr.help-set-force-live-engine; } } }
                         VerticalLayout {
                             alignment: center;
                             Toggle { checked <=> Prefs.ffm-force-live; }
@@ -694,7 +694,7 @@ export component SettingsPage inherits VerticalLayout {
             ComboFace {
                 width: 190px;
                 value <=> Prefs.after-launch;
-                options: ["Hide, then come back", "Stay open", "Close Muttstrap"];
+                options: ["Hide, then come back", "Stay open", "Close Shacostrap"];
             }
         }
         SetRow {
@@ -789,7 +789,7 @@ export component SettingsPage inherits VerticalLayout {
             }
         }
         SetRow {
-            title: Tr.set-muttstrap-updates + SettingsBridge.app-version + ")";
+            title: Tr.set-Shacostrap-updates + SettingsBridge.app-version + ")";
             description: SettingsBridge.update-status != "" ? SettingsBridge.update-status : Tr.set-check-github-for-signed-ed25519;
             OutlineButton {
                 width: 132px;
@@ -1091,7 +1091,7 @@ export component SettingsPage inherits VerticalLayout {
                     ModePill { text: Tr.set-replace; active: SettingsBridge.import-mode == 2; clicked => { SettingsBridge.import-mode = 2; } }
                     Text {
                         text: SettingsBridge.import-mode == 0
-                            ? Tr.set-keep-existing-muttstrap-values-on
+                            ? Tr.set-keep-existing-Shacostrap-values-on
                             : SettingsBridge.import-mode == 1
                                 ? Tr.set-imported-values-win-on-conflict
                                 : Tr.set-creates-importbackup-snapshot-first-then;

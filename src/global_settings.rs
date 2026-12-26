@@ -217,7 +217,7 @@ fn save_file(path: &Path, edits: &[(Key, String)], read_only: bool) -> io::Resul
         return win::set_read_only(path, read_only);
     }
     // one-time copy of Roblox's original, in case an edit ever goes wrong
-    let backup = PathBuf::from(format!("{}.muttstrap.bak", path.display()));
+    let backup = PathBuf::from(format!("{}.Shacostrap.bak", path.display()));
     if !backup.exists() {
         fs::copy(path, &backup)?;
     }
@@ -307,7 +307,7 @@ mod tests {
 </roblox>";
 
     fn tmp(name: &str, body: &[u8]) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("muttstrap-gbs-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-gbs-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let p = dir.join("GlobalBasicSettings_13.xml");
@@ -381,7 +381,7 @@ mod tests {
         save_file(&p, &[(FRAMERATE_CAP, "144".into())], true).unwrap();
         assert_eq!(fs::read(&p).unwrap(), [BOM, SAMPLE.replace(">60<", ">144<").as_bytes()].concat());
         assert!(fs::metadata(&p).unwrap().permissions().readonly());
-        assert_eq!(fs::read(format!("{}.muttstrap.bak", p.display())).unwrap(), [BOM, SAMPLE.as_bytes()].concat());
+        assert_eq!(fs::read(format!("{}.Shacostrap.bak", p.display())).unwrap(), [BOM, SAMPLE.as_bytes()].concat());
         // no edits: content untouched, only the bit changes
         save_file(&p, &[(FRAMERATE_CAP, "144".into())], false).unwrap();
         assert!(!fs::metadata(&p).unwrap().permissions().readonly());

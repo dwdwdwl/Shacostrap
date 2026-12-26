@@ -205,9 +205,9 @@ mod tests {
 
     #[test]
     fn folder_match_ignores_case_and_partial_names() {
-        let dir = Path::new(r"C:\Users\a\AppData\Local\Muttstrap\version\version-abc");
-        assert!(in_folder(Path::new(r"c:\users\a\appdata\local\muttstrap\version\version-abc\RobloxPlayerBeta.exe"), dir));
-        assert!(!in_folder(Path::new(r"C:\Users\a\AppData\Local\Muttstrap\version\version-abcd\RobloxPlayerBeta.exe"), dir));
+        let dir = Path::new(r"C:\Users\a\AppData\Local\Shacostrap\version\version-abc");
+        assert!(in_folder(Path::new(r"c:\users\a\appdata\local\Shacostrap\version\version-abc\RobloxPlayerBeta.exe"), dir));
+        assert!(!in_folder(Path::new(r"C:\Users\a\AppData\Local\Shacostrap\version\version-abcd\RobloxPlayerBeta.exe"), dir));
         assert!(!in_folder(Path::new(r"D:\other\RobloxPlayerBeta.exe"), dir));
     }
 }

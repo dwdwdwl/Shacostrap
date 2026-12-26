@@ -1,7 +1,7 @@
 //! Local live FFlag offset discovery from a running `RobloxPlayerBeta.exe` process.
 //!
 //! Walks Roblox's static FFlag map doubly-linked list (marked by `0x3F800000` / `1.0f`), locates
-//! `(ToFlag, ToValue)` via refreshable probes (`DEFAULT_PROBES` or `%APPDATA%\Muttstrap\probes.json`),
+//! `(ToFlag, ToValue)` via refreshable probes (`DEFAULT_PROBES` or `%APPDATA%\Shacostrap\probes.json`),
 //! validates full chain integrity, recovers each flag's type + scope via descriptor tag or C++ vtable
 //! grouping, and reads untouched shipped defaults on demand.
 use crate::settings;
@@ -31,7 +31,7 @@ pub const RVA_MAX: usize = 0x2000_0000;
 const MIN_LABEL_VOTES: usize = 2;
 
 /// Built-in probes whose published integer values locate `(ToFlag, ToValue)` without hardcoded offsets.
-/// Refreshable without rebuilding by dropping `%APPDATA%\Muttstrap\probes.json` (`[["FlagName", 123], ...]`).
+/// Refreshable without rebuilding by dropping `%APPDATA%\Shacostrap\probes.json` (`[["FlagName", 123], ...]`).
 pub const DEFAULT_PROBES: [(&str, i32); 8] = [
     ("BatchThumbnailMinWaitMs", 15),
     ("VideoCaptureMaxLongSide", 9_999_999),
@@ -233,7 +233,7 @@ fn probes_file() -> PathBuf {
     settings::app_dir().join("probes.json")
 }
 
-/// Loads refreshable `%APPDATA%\Muttstrap\probes.json` if valid, otherwise falls back to `DEFAULT_PROBES`.
+/// Loads refreshable `%APPDATA%\Shacostrap\probes.json` if valid, otherwise falls back to `DEFAULT_PROBES`.
 pub fn resolve_probes(override_probes: Option<&[(String, i32)]>) -> HashMap<Vec<u8>, i32> {
     if let Some(list) = override_probes {
         if !list.is_empty() {

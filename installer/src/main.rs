@@ -95,9 +95,9 @@ fn run_install(
     let sha_text = winhttp::get_text(&bundle.sha256_url, None, cancel)?;
     let sig_text = winhttp::get_text(&bundle.sig_url, None, cancel)?;
 
-    let stage_dir = env::temp_dir().join("Muttstrap-setup");
-    let part_path = stage_dir.join("Muttstrap.exe.part");
-    let final_path = stage_dir.join("Muttstrap.exe");
+    let stage_dir = env::temp_dir().join("Shacostrap-setup");
+    let part_path = stage_dir.join("Shacostrap.exe.part");
+    let final_path = stage_dir.join("Shacostrap.exe");
 
     winhttp::download_to_file(&bundle.exe_url, &part_path, cancel, |done, total| {
         let pct = total
@@ -106,12 +106,12 @@ fn run_install(
             .unwrap_or(50);
         let msg = match total {
             Some(t) => format!(
-                "Downloading Muttstrap {}... ({} / {})",
+                "Downloading Shacostrap {}... ({} / {})",
                 bundle.tag_name,
                 format_mb(done),
                 format_mb(t)
             ),
-            None => format!("Downloading Muttstrap {}... ({})", bundle.tag_name, format_mb(done)),
+            None => format!("Downloading Shacostrap {}... ({})", bundle.tag_name, format_mb(done)),
         };
         update_ui(&msg, pct);
     })?;
@@ -120,9 +120,9 @@ fn run_install(
     let pubkey = active_verify_key();
     verify_release_bundle(&part_path, &bundle.tag_name, &sha_text, &sig_text, &pubkey)?;
 
-    update_ui("Launching Muttstrap installer...", 100);
+    update_ui("Launching Shacostrap installer...", 100);
     let _ = fs::remove_file(&final_path);
-    fs::rename(&part_path, &final_path).map_err(|e| format!("Failed finalizing Muttstrap.exe: {e}"))?;
+    fs::rename(&part_path, &final_path).map_err(|e| format!("Failed finalizing Shacostrap.exe: {e}"))?;
     Ok(final_path)
 }
 
@@ -139,7 +139,7 @@ fn release_via_web(tag_opt: Option<&str>, cancel: &AtomicBool) -> Result<Release
     Ok(release_from_tag(&repo, &tag))
 }
 
-fn spawn_muttstrap(exe_path: &Path) -> Result<(), String> {
+fn spawn_Shacostrap(exe_path: &Path) -> Result<(), String> {
     Command::new(exe_path).spawn().map(|_| ()).map_err(|e| {
         let hint = match e.raw_os_error() {
             Some(5) | Some(225) | Some(1260) => {
@@ -147,7 +147,7 @@ fn spawn_muttstrap(exe_path: &Path) -> Result<(), String> {
             }
             _ => "",
         };
-        format!("Failed starting Muttstrap.exe: {e}{hint}")
+        format!("Failed starting Shacostrap.exe: {e}{hint}")
     })
 }
 
@@ -222,7 +222,7 @@ fn main() {
     if opts.silent {
         let cancel = AtomicBool::new(false);
         let exit_code = match run_install(opts.tag.as_deref(), &cancel, |_, _| {}) {
-            Ok(exe) => i32::from(spawn_muttstrap(&exe).is_err()),
+            Ok(exe) => i32::from(spawn_Shacostrap(&exe).is_err()),
             Err(_) => 1,
         };
         std::process::exit(exit_code);
@@ -275,7 +275,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
                     let cancelled = (*state_ptr).cancel.load(Ordering::SeqCst);
                     if !cancelled {
                         let msg_w = wide(err);
-                        let cap_w = wide("Muttstrap Setup Error");
+                        let cap_w = wide("Shacostrap Setup Error");
                         MessageBoxW(hwnd, msg_w.as_ptr(), cap_w.as_ptr(), MB_OK | MB_ICONERROR);
                     }
                     (*state_ptr).succeeded = false;
@@ -307,8 +307,8 @@ fn run_gui(tag_opt: Option<String>) -> bool {
         InitCommonControlsEx(&icc);
 
         let hinstance = GetModuleHandleW(null());
-        let class_name = wide("MuttstrapSetupWindow");
-        let title = wide("Muttstrap Setup");
+        let class_name = wide("ShacostrapSetupWindow");
+        let title = wide("Shacostrap Setup");
 
         let wc = WNDCLASSW {
             style: CS_HREDRAW | CS_VREDRAW,
@@ -351,7 +351,7 @@ fn run_gui(tag_opt: Option<String>) -> bool {
         let static_cls = wide("STATIC");
         let prog_cls = wide("msctls_progress32");
         let btn_cls = wide("BUTTON");
-        let init_text = wide("Preparing Muttstrap download...");
+        let init_text = wide("Preparing Shacostrap download...");
         let cancel_text = wide("Cancel");
         let font_name = wide("Segoe UI");
 
@@ -441,7 +441,7 @@ fn run_gui(tag_opt: Option<String>) -> bool {
                 }
                 PostMessageW(hwnd_raw as HWND, WM_APP_PROGRESS, 0, 0);
             })
-            .and_then(|exe| spawn_muttstrap(&exe));
+            .and_then(|exe| spawn_Shacostrap(&exe));
 
             if let Err(err) = outcome {
                 if let Ok(mut st) = shared_status().lock() {

@@ -1,14 +1,14 @@
 //! Atomic Park-and-Rename Version Profiles and per-profile FastFlag storage.
 //!
 //! Layout (ZERO NTFS junctions / reparse points — Hyperion-safe & full Win32 MAX_PATH headroom):
-//! - Active install root: `%LOCALAPPDATA%\Muttstrap\version\version-<hash>\`
+//! - Active install root: `%LOCALAPPDATA%\Shacostrap\version\version-<hash>\`
 //!   Holds ONLY the single active profile's real directory.
-//! - Parked root: `%LOCALAPPDATA%\Muttstrap\ParkedVersions\profile-<id>\`
+//! - Parked root: `%LOCALAPPDATA%\Shacostrap\ParkedVersions\profile-<id>\`
 //!   Holds every inactive profile's real directory.
-//! - Collision set-aside: `%LOCALAPPDATA%\Muttstrap\ParkedVersions\.stale-<name>-<YYYYMMDDTHHMMSSZ>`
+//! - Collision set-aside: `%LOCALAPPDATA%\Shacostrap\ParkedVersions\.stale-<name>-<YYYYMMDDTHHMMSSZ>`
 //!   Dot-prefixed so cleanup sweeps skip them; user installs are never deleted on collision.
-//! - State file: `%APPDATA%\Muttstrap\version-profiles.json` (written via `settings::write_atomic`).
-//! - Per-profile FastFlags: `%APPDATA%\Muttstrap\FastFlagProfiles\<profile_id>.json`
+//! - State file: `%APPDATA%\Shacostrap\version-profiles.json` (written via `settings::write_atomic`).
+//! - Per-profile FastFlags: `%APPDATA%\Shacostrap\FastFlagProfiles\<profile_id>.json`
 //!   (kept outside `Mods\` so mod overlays never copy raw profile stores).
 use crate::log;
 use crate::{install, roblox, settings, win, AppWindow, VersionProfileRow, VersionsManager};
@@ -26,8 +26,8 @@ pub const LIVE_BUILTIN_PROFILE_NAME: &str = "Latest (LIVE)";
 pub const DEFAULT_CHANNEL: &str = "LIVE";
 
 const LOG_CAT: &str = "Versions";
-const LAYOUT_LOCK_MUTEX: &str = r"Local\Muttstrap_VersionsLayoutLock";
-const LAYOUT_LOCK_EVENT: &str = r"Local\Muttstrap_VersionsLayoutEvent";
+const LAYOUT_LOCK_MUTEX: &str = r"Local\Shacostrap_VersionsLayoutLock";
+const LAYOUT_LOCK_EVENT: &str = r"Local\Shacostrap_VersionsLayoutEvent";
 const LAYOUT_LOCK_WAIT: Duration = Duration::from_secs(5);
 
 fn default_channel() -> String {
@@ -64,7 +64,7 @@ impl VersionProfile {
     }
 }
 
-/// Persistent state stored in `%APPDATA%\Muttstrap\version-profiles.json`.
+/// Persistent state stored in `%APPDATA%\Shacostrap\version-profiles.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfilesState {
@@ -235,12 +235,12 @@ pub fn sanitize_profile_id(raw: &str) -> Option<String> {
     is_valid_profile_id(&trimmed).then_some(trimmed)
 }
 
-/// Path to `%APPDATA%\Muttstrap\version-profiles.json`.
+/// Path to `%APPDATA%\Shacostrap\version-profiles.json`.
 pub fn state_path(app_dir: &Path) -> PathBuf {
     app_dir.join("version-profiles.json")
 }
 
-/// `%LOCALAPPDATA%\Muttstrap\ParkedVersions`: inactive profiles live here as real directories.
+/// `%LOCALAPPDATA%\Shacostrap\ParkedVersions`: inactive profiles live here as real directories.
 pub fn parked_root() -> Option<PathBuf> {
     roblox::local_dir().map(|d| d.join("ParkedVersions"))
 }
@@ -538,12 +538,12 @@ pub fn ensure_active_and_save(
 
 // ---- Per-Profile FastFlag Storage (SPEC 1 § 4) ----
 
-/// `%APPDATA%\Muttstrap\FastFlagProfiles` (kept outside `Mods\`).
+/// `%APPDATA%\Shacostrap\FastFlagProfiles` (kept outside `Mods\`).
 pub fn fastflag_profiles_dir(app_dir: &Path) -> PathBuf {
     app_dir.join("FastFlagProfiles")
 }
 
-/// `%APPDATA%\Muttstrap\FastFlagProfiles\<profile_id>.json`.
+/// `%APPDATA%\Shacostrap\FastFlagProfiles\<profile_id>.json`.
 pub fn profile_flags_path(app_dir: &Path, profile_id: &str) -> Option<PathBuf> {
     if !is_valid_profile_id(profile_id) {
         return None;
@@ -706,7 +706,7 @@ fn unique_profile_id(state: &ProfilesState, name: &str) -> Result<String, String
     Err("Too many profiles with a similar name.".into())
 }
 
-/// Wires the `VersionsManager` Slint global to `%APPDATA%\Muttstrap\version-profiles.json`.
+/// Wires the `VersionsManager` Slint global to `%APPDATA%\Shacostrap\version-profiles.json`.
 pub fn wire(app: &AppWindow) {
     wire_with_dir(app, settings::app_dir());
 }
@@ -880,7 +880,7 @@ mod tests {
 
     fn temp_root(name: &str) -> PathBuf {
         let p = std::env::temp_dir().join(format!(
-            "muttstrap-vp-{name}-{}-{:?}",
+            "Shacostrap-vp-{name}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

@@ -57,8 +57,8 @@ component WizardCheck inherits HorizontalLayout {
 }
 
 export component InstallerWindow inherits Window {
-    title: "Install Muttstrap";
-    icon: @image-url("../assets/muttstrap_icon.png");
+    title: "Install Shacostrap";
+    icon: @image-url("../assets/Shacostrap_icon.png");
     no-frame: true;
     preferred-width: 540px;
     preferred-height: root.already-installed-note != "" && root.detected-note != ""
@@ -71,11 +71,11 @@ export component InstallerWindow inherits Window {
     background: Theme.bg-base;
 
     in-out property <string> app-version: "v2.0.1";
-    in-out property <string> title-label: "Install Muttstrap";
+    in-out property <string> title-label: "Install Shacostrap";
     in-out property <string> folder-label: "Install Folder";
     in-out property <string> portable-label: "Run Portable";
     in-out property <string> cancel-label: "Cancel";
-    in-out property <string> install-label: "Install Muttstrap";
+    in-out property <string> install-label: "Install Shacostrap";
     in-out property <string> install-dir: "";
     in-out property <bool> create-start-menu: true;
     in-out property <bool> create-desktop: true;
@@ -114,7 +114,7 @@ export component InstallerWindow inherits Window {
                 Image {
                     width: 44px;
                     height: 44px;
-                    source: @image-url("../assets/muttstrap_icon.png");
+                    source: @image-url("../assets/Shacostrap_icon.png");
                     image-fit: contain;
                 }
                 VerticalLayout {
@@ -168,7 +168,7 @@ export component InstallerWindow inherits Window {
                 spacing: 10px;
                 WizardCheck {
                     label: "Create Start Menu shortcut";
-                    hint: "Adds Muttstrap to Windows 10 / 11 Start Menu with AppUserModelID for native notifications.";
+                    hint: "Adds Shacostrap to Windows 10 / 11 Start Menu with AppUserModelID for native notifications.";
                     checked <=> root.create-start-menu;
                 }
                 WizardCheck {
@@ -181,11 +181,11 @@ export component InstallerWindow inherits Window {
                 }
                 WizardCheck {
                     label: "Register roblox:// & roblox-player: handlers";
-                    hint: "Routes roblox.com Play clicks through Muttstrap (can be toggled anytime in Settings).";
+                    hint: "Routes roblox.com Play clicks through Shacostrap (can be toggled anytime in Settings).";
                     checked <=> root.register-protocol;
                 }
                 WizardCheck {
-                    label: "Open Muttstrap after installation";
+                    label: "Open Shacostrap after installation";
                     checked <=> root.launch-after;
                 }
             }
@@ -253,8 +253,8 @@ export component InstallerWindow inherits Window {
 }
 
 export component UninstallWindow inherits Window {
-    title: "Uninstall Muttstrap";
-    icon: @image-url("../assets/muttstrap_icon.png");
+    title: "Uninstall Shacostrap";
+    icon: @image-url("../assets/Shacostrap_icon.png");
     no-frame: true;
     preferred-width: 460px;
     preferred-height: 296px;
@@ -266,7 +266,7 @@ export component UninstallWindow inherits Window {
 
     in-out property <bool> purge-userdata: false;
     in-out property <string> install-path: "";
-    in-out property <string> title-label: "Uninstall Muttstrap";
+    in-out property <string> title-label: "Uninstall Shacostrap";
     in-out property <string> cancel-label: "Cancel";
     in-out property <string> remove-label: "Uninstall";
 
@@ -297,7 +297,7 @@ export component UninstallWindow inherits Window {
                 Image {
                     width: 40px;
                     height: 40px;
-                    source: @image-url("../assets/muttstrap_icon.png");
+                    source: @image-url("../assets/Shacostrap_icon.png");
                     image-fit: contain;
                 }
                 VerticalLayout {
@@ -310,7 +310,7 @@ export component UninstallWindow inherits Window {
                         font-weight: 700;
                     }
                     Text {
-                        text: "Remove Muttstrap cleanly from this PC.";
+                        text: "Remove Shacostrap cleanly from this PC.";
                         color: Theme.text-muted;
                         font-size: 11px;
                     }
@@ -322,13 +322,13 @@ export component UninstallWindow inherits Window {
             VerticalLayout {
                 spacing: 10px;
                 WizardCheck {
-                    label: "Remove app, shortcuts & Muttstrap protocol handlers";
+                    label: "Remove app, shortcuts & Shacostrap protocol handlers";
                     hint: "Other bootstrappers (Bloxstrap, Fishstrap, stock Roblox) are left untouched.";
                     checked: true;
                     enabled: false;
                 }
                 WizardCheck {
-                    label: "Also delete user data (%APPDATA%\\Muttstrap)";
+                    label: "Also delete user data (%APPDATA%\\Shacostrap)";
                     hint: "Deletes settings, FastFlags, saved accounts, mods, and playtime history.";
                     checked <=> root.purge-userdata;
                 }

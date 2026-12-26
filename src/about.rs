@@ -29,7 +29,7 @@ thread_local! {
     static PLAYER: RefCell<Option<Sender<Cmd>>> = const { RefCell::new(None) };
 }
 
-/// Media Foundation reads from a file, so the clip is unpacked to `%APPDATA%\Muttstrap\media` once.
+/// Media Foundation reads from a file, so the clip is unpacked to `%APPDATA%\Shacostrap\media` once.
 fn clip_path() -> Result<PathBuf, String> {
     let path = settings::app_dir().join("media").join("message-to-masterstrap.mp4");
     if fs::metadata(&path).map(|m| m.len()).ok() != Some(MESSAGE_VIDEO.len() as u64) {
@@ -273,7 +273,7 @@ mod tests {
     fn clip_decodes_to_frames_and_sound() {
         // CI images without Media Foundation (Windows Server) skip this check
         let Ok(mf) = Mf::load() else { return };
-        let path = std::env::temp_dir().join(format!("muttstrap-clip-{}.mp4", std::process::id()));
+        let path = std::env::temp_dir().join(format!("Shacostrap-clip-{}.mp4", std::process::id()));
         fs::write(&path, MESSAGE_VIDEO).unwrap();
 
         let mut video = VideoDecoder::open(&mf, &path).unwrap();
@@ -287,7 +287,7 @@ mod tests {
 
         let pcm = media::decode_audio(&mf, &path).unwrap();
         assert!((26.0..28.0).contains(&pcm.duration().as_secs_f32()), "audio lasts {:?}", pcm.duration());
-        if let Ok(dir) = std::env::var("MUTTSTRAP_DUMP_FRAME") {
+        if let Ok(dir) = std::env::var("Shacostrap_DUMP_FRAME") {
             image::save_buffer(PathBuf::from(dir).join("clip_first_frame.png"), &first.rgba, 768, 576, image::ExtendedColorType::Rgba8).unwrap();
         }
         fs::remove_file(&path).ok();

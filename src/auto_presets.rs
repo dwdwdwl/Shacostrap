@@ -8,7 +8,7 @@
 use crate::presets::{self, UserPreset};
 use std::sync::Mutex;
 
-/// The game Muttstrap is launching or the player joined: (place id, game name, may be empty).
+/// The game Shacostrap is launching or the player joined: (place id, game name, may be empty).
 static CURRENT: Mutex<Option<(i64, String)>> = Mutex::new(None);
 
 pub const SCOPE_GLOBAL: &str = "global";

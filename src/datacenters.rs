@@ -59,7 +59,7 @@ pub fn is_public_ipv4(ip: &str) -> bool {
         || a >= 224)
 }
 
-/// Persistent `ipinfo.io` cache file (`%APPDATA%\Muttstrap\ipinfo-cache.json`).
+/// Persistent `ipinfo.io` cache file (`%APPDATA%\Shacostrap\ipinfo-cache.json`).
 pub fn cache_path() -> PathBuf {
     settings::app_dir().join("ipinfo-cache.json")
 }
@@ -161,7 +161,7 @@ fn fetch_ipinfo_http(ip: &str) -> Option<String> {
         return None;
     }
     let url = format!("https://ipinfo.io/{clean}/json");
-    let agent = crate::http::build_agent(&url, "Muttstrap/1.0", Duration::from_secs(5), Duration::from_secs(8));
+    let agent = crate::http::build_agent(&url, "Shacostrap/1.0", Duration::from_secs(5), Duration::from_secs(8));
     let resp = agent.get(&url).call().ok()?;
     let dto: IpInfoResp = resp.into_json().ok()?;
     format_ipinfo_location(&dto.city, &dto.region, &dto.country)
@@ -178,7 +178,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     fn tmp_cache(name: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("muttstrap-ipinfo-{name}-{}.json", std::process::id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-ipinfo-{name}-{}.json", std::process::id()));
         let _ = fs::remove_file(&p);
         p
     }

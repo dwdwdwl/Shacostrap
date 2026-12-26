@@ -141,7 +141,7 @@ pub fn t(code: &str, key: &str) -> &'static str {
 /// then ask once whether to keep it or go back to English.
 pub fn offer_windows_language(app: &AppWindow, store: &Arc<Settings>) {
     if cfg!(test)
-        || std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_some()
+        || std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_some()
         || !store.get_str("locale", "").is_empty()
         || store.switch(crate::settings::WINDOWS_LANGUAGE_ASKED)
     {

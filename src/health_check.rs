@@ -24,7 +24,7 @@ pub const URL_CLIENT_SETTINGS: &str =
 pub const URL_SETUP_STUDIO: &str = "https://setup.rbxcdn.com/versionStudio";
 // The web page, not api.github.com: a health probe must not spend the 60/hour API budget the
 // update check needs.
-pub const URL_GITHUB_RELEASES: &str = "https://github.com/4anti/Muttstrap/releases/latest";
+pub const URL_GITHUB_RELEASES: &str = "https://github.com/4anti/Shacostrap/releases/latest";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CheckStatus {
@@ -95,7 +95,7 @@ fn add_environment_checks(results: &mut Vec<CheckResult>, ctx: &HealthCheckConte
         category: cat.into(),
         name: "App version".into(),
         status: CheckStatus::Ok,
-        detail: format!("Muttstrap v{}", env!("CARGO_PKG_VERSION")),
+        detail: format!("Shacostrap v{}", env!("CARGO_PKG_VERSION")),
     });
 
     let (app_st, app_det) = test_writable(&ctx.app_dir);
@@ -349,7 +349,7 @@ fn test_writable(dir: &Path) -> (CheckStatus, String) {
 }
 
 fn probe_http_3s(url: &str) -> (CheckStatus, String) {
-    let agent = crate::http::build_agent(url, "Muttstrap-HealthCheck/1.0", PROBE_TIMEOUT, PROBE_TIMEOUT);
+    let agent = crate::http::build_agent(url, "Shacostrap-HealthCheck/1.0", PROBE_TIMEOUT, PROBE_TIMEOUT);
     match agent.get(url).timeout(PROBE_TIMEOUT).call() {
         Ok(resp) => (CheckStatus::Ok, format!("HTTP {}", resp.status())),
         Err(ureq::Error::Status(code, _)) if (200..500).contains(&code) => {
@@ -363,7 +363,7 @@ fn probe_http_3s(url: &str) -> (CheckStatus, String) {
 /// Renders health check results into a human-readable, username-scrubbed report.
 pub fn render(results: &[CheckResult]) -> String {
     let mut out = String::new();
-    out.push_str(&format!("Muttstrap v{} — Health Check\n", env!("CARGO_PKG_VERSION")));
+    out.push_str(&format!("Shacostrap v{} — Health Check\n", env!("CARGO_PKG_VERSION")));
     let (h, m, s) = win::local_hms();
     out.push_str(&format!("Run at: {h:02}:{m:02}:{s:02} local\n"));
 
@@ -407,19 +407,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn github_releases_url_points_to_4anti_muttstrap() {
+    fn github_releases_url_points_to_4anti_Shacostrap() {
         assert_eq!(
             URL_GITHUB_RELEASES,
-            "https://github.com/4anti/Muttstrap/releases/latest"
+            "https://github.com/4anti/Shacostrap/releases/latest"
         );
     }
 
     #[test]
     fn checks_writability_max_path_settings_and_probes_without_weao() {
-        let base = std::env::temp_dir().join(format!("muttstrap-hc-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("Shacostrap-hc-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
-        let app_dir = base.join("Roaming").join("Muttstrap");
-        let local_dir = base.join("Local").join("Muttstrap");
+        let app_dir = base.join("Roaming").join("Shacostrap");
+        let local_dir = base.join("Local").join("Shacostrap");
         fs::create_dir_all(&app_dir).unwrap();
         let settings_path = app_dir.join("settings.json");
         fs::write(&settings_path, "{broken-json").unwrap();

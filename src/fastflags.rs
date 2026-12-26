@@ -1,5 +1,5 @@
 //! FastFlags — ported from Masterstrap (MIT, see THIRD_PARTY_NOTICES.md).
-//! The user's list lives in `%APPDATA%\Muttstrap\fastflags.json`; page presets are an overlay that wins
+//! The user's list lives in `%APPDATA%\Shacostrap\fastflags.json`; page presets are an overlay that wins
 //! over it; Roblox's ClientAppSettings.json is *replaced* (not merged) and every value is a string.
 use crate::settings::{self, Settings};
 use serde_json::Value;
@@ -33,7 +33,7 @@ pub const DYNRES_TAGS: [&str; 8] = ["Default", "240p", "360p", "480p", "720p", "
 const DYNRES_KILOPIXELS: [u32; 8] = [0, 30, 77, 230, 410, 922, 2074, 3686];
 pub const NO_TEXTURE_MODES: [&str; 4] = ["Default", "FFlags Only", "NVIDIA", "AMD"];
 
-pub const DEFAULT_DISCONNECT: &str = "Disconnected by Muttstrap";
+pub const DEFAULT_DISCONNECT: &str = "Disconnected by Shacostrap";
 
 const T: &str = "True";
 const F: &str = "False";
@@ -246,7 +246,7 @@ impl CatalogLookup {
             for name in bundled {
                 idx.insert_name(&name);
             }
-            // 2. Built-in Muttstrap toggle & channel pin flags.
+            // 2. Built-in Shacostrap toggle & channel pin flags.
             for (_, _, flags) in TOGGLES {
                 for (name, _) in *flags {
                     idx.insert_name(name);
@@ -567,7 +567,7 @@ pub fn inspect_list_renderer_risk(list: &[(String, String)]) -> Vec<RendererConf
     inspect_renderer_entries(entries)
 }
 
-/// True when the user explicitly selected OpenGL in Muttstrap's renderer setting.
+/// True when the user explicitly selected OpenGL in Shacostrap's renderer setting.
 pub fn user_chose_opengl(s: &Settings) -> bool {
     let is_gl = |v: Option<String>| v.is_some_and(|raw| raw.trim().eq_ignore_ascii_case("opengl"));
     is_gl(s.get_field(RS, "preferredRenderer"))
@@ -873,13 +873,13 @@ pub fn compute_checked(s: &Settings, user_json: &str) -> (Flags, Vec<String>) {
 }
 
 /// Final set for Roblox. Order of precedence: user list < page presets < FFM merge < channel pin.
-/// With "Allow Muttstrap to manage Fast Flags" off, only the channel pin is left.
+/// With "Allow Shacostrap to manage Fast Flags" off, only the channel pin is left.
 /// With "Vanilla / No Flags at All" on, returns empty `{}` (omitting channel pin too).
 pub fn compute(s: &Settings, user_json: &str) -> Flags {
     compute_checked(s, user_json).0
 }
 
-/// When `{}` is written while Roblox is already running, reverts live in-memory flags (if Muttstrap is primary)
+/// When `{}` is written while Roblox is already running, reverts live in-memory flags (if Shacostrap is primary)
 /// and logs a clear note that static boot FastFlags require restarting Roblox.
 pub fn handle_empty_flags_if_running(store: &Settings) {
     if cfg!(test) {
@@ -978,7 +978,7 @@ mod tests {
     #[test]
     fn ffm_merge_respects_priority_channel_pin_and_global_opt_out() {
         use crate::ffm_bridge::{FfmFlagEntry, FlagMergeMode};
-        let store = Settings::open(std::env::temp_dir().join("muttstrap_ff_merge_nonexistent.json"));
+        let store = Settings::open(std::env::temp_dir().join("Shacostrap_ff_merge_nonexistent.json"));
         let ffm = vec![
             FfmFlagEntry { name: "FFlagDebugSkyGray".into(), value: "True".into(), flag_type: "bool".into(), enabled: true },
             FfmFlagEntry { name: "FFlagEnableDesktopApp".into(), value: "True".into(), flag_type: "bool".into(), enabled: true },
@@ -992,7 +992,7 @@ mod tests {
         // CHANNEL_PIN always beats FFM merge
         assert_eq!(ffm_won.get("FFLAGENABLEDESKTOPAPP").map(|(_, v)| v.as_str()), Some("False"));
 
-        let local_won = compute_with_ffm(&store, user_json, None, &ffm, FlagMergeMode::MuttstrapWins);
+        let local_won = compute_with_ffm(&store, user_json, None, &ffm, FlagMergeMode::ShacostrapWins);
         assert_eq!(local_won.get("FFLAGDEBUGSKYGRAY").map(|(_, v)| v.as_str()), Some("False"));
         assert_eq!(local_won.get("FFLAGFFMONLY").map(|(_, v)| v.as_str()), Some("True"));
 
@@ -1005,7 +1005,7 @@ mod tests {
     use serde_json::json;
 
     fn settings_with(v: Value) -> (Settings, PathBuf) {
-        let p = std::env::temp_dir().join(format!("muttstrap-ff-{}-{:?}.json", std::process::id(), std::thread::current().id()));
+        let p = std::env::temp_dir().join(format!("Shacostrap-ff-{}-{:?}.json", std::process::id(), std::thread::current().id()));
         fs::write(&p, v.to_string()).unwrap();
         (Settings::open(p.clone()), p)
     }
@@ -1101,7 +1101,7 @@ mod tests {
         let (s, p) = settings_with(json!({RS: {"disablePlayerShadows": true}}));
         let f = compute(&s, r#"{"FFlagDebugForceDisableShadows":"False","FFlagZeta":"1","fflagalpha":"2","installed":"x"}"#);
         assert_eq!(f["FFLAGDEBUGFORCEDISABLESHADOWS"].1, "True");
-        let out = std::env::temp_dir().join(format!("muttstrap-cas-{}", std::process::id())).join("ClientAppSettings.json");
+        let out = std::env::temp_dir().join(format!("Shacostrap-cas-{}", std::process::id())).join("ClientAppSettings.json");
         fs::create_dir_all(out.parent().unwrap()).unwrap();
         fs::write(&out, r#"{"OldStaleFlag":"True"}"#).unwrap();
         assert_eq!(write_targets(std::slice::from_ref(&out), &to_json(&f)).unwrap(), 1);
@@ -1148,7 +1148,7 @@ mod tests {
 
     #[test]
     fn compute_with_ffm_is_pure_without_logging_side_effects() {
-        let store = Settings::open(std::env::temp_dir().join("muttstrap_pure_ffm_nonexistent.json"));
+        let store = Settings::open(std::env::temp_dir().join("Shacostrap_pure_ffm_nonexistent.json"));
         let ffm = vec![crate::ffm_bridge::FfmFlagEntry {
             name: "FFlagDebugSkyGray".into(),
             value: "True".into(),
@@ -1263,7 +1263,7 @@ mod tests {
         assert_eq!(warn_all_off.len(), 1);
         assert_eq!(safe_all_off.get("FFLAGDEBUGGRAPHICSPREFERD3D11").map(|(_, v)| v.as_str()), Some("True"));
 
-        // Explicit OpenGL choice in Muttstrap renderer setting is respected
+        // Explicit OpenGL choice in Shacostrap renderer setting is respected
         let (s_gl, p_gl) = settings_with(json!({
             "forceLiveClientChannelEnabled": false,
             RS: { "preferredRenderer": "OpenGL" }
@@ -1290,7 +1290,7 @@ mod tests {
         assert_eq!(bytes, b"{}");
 
         let out = std::env::temp_dir()
-            .join(format!("muttstrap-vanilla-{}", std::process::id()))
+            .join(format!("Shacostrap-vanilla-{}", std::process::id()))
             .join("ClientAppSettings.json");
         fs::create_dir_all(out.parent().unwrap()).unwrap();
         fs::write(&out, r#"{"StaleFlag":"True"}"#).unwrap();

@@ -922,7 +922,7 @@ mod tests {
 
     #[test]
     fn user_presets_crud_and_ffm_copy_import_sanitizes_flags() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-upresets-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-upresets-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("user-presets.json");
@@ -955,7 +955,7 @@ mod tests {
 
     #[test]
     fn user_preset_hidden_preserves_config_and_disables_autorun() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-hidden-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-hidden-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("user-presets.json");

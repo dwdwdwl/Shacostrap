@@ -57,7 +57,7 @@ export component FastFlagPage inherits VerticalLayout {
     }
     Rectangle { height: 12px; }
     SettingRow {
-        title: Tr.ff-allow-muttstrap-to-manage-fast;
+        title: Tr.ff-allow-Shacostrap-to-manage-fast;
         help: Tr.help-ff-master-switch;
         description: Tr.ff-turning-off-this-option-will;
         Toggle { checked <=> Prefs.allow-manage-fast-flags; }
@@ -81,7 +81,7 @@ export component FastFlagPage inherits VerticalLayout {
         HorizontalLayout {
             spacing: 6px;
             InjectorPill {
-                text: "Muttstrap";
+                text: "Shacostrap";
                 active: !Prefs.primary-injector-ffm;
                 clicked => {
                     Prefs.primary-injector-ffm = false;

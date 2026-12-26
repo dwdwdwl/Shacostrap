@@ -14,17 +14,17 @@ use std::thread;
 use std::time::Duration;
 
 /// Discord Application ID used for IPC Rich Presence handshakes.
-/// Override at build time with `MUTTSTRAP_DISCORD_CLIENT_ID=<app_id>` to ship your own Discord app.
-pub const DISCORD_CLIENT_ID: &str = match option_env!("MUTTSTRAP_DISCORD_CLIENT_ID") {
+/// Override at build time with `Shacostrap_DISCORD_CLIENT_ID=<app_id>` to ship your own Discord app.
+pub const DISCORD_CLIENT_ID: &str = match option_env!("Shacostrap_DISCORD_CLIENT_ID") {
     Some(id) if !id.is_empty() => id,
-    _ => "1576268075815407706", // Muttstrap's own Discord application
+    _ => "1576268075815407706", // Shacostrap's own Discord application
 };
-/// Hover text for the `roblox` art asset, which holds Muttstrap's emblem in the Discord app.
-const APP_ICON_TEXT: &str = "Muttstrap";
+/// Hover text for the `roblox` art asset, which holds Shacostrap's emblem in the Discord app.
+const APP_ICON_TEXT: &str = "Shacostrap";
 /// Optional HTTPS redirector base for "Join server" RPC buttons (e.g. `https://example.com/join`).
 /// When unset, uses Roblox's official HTTPS universal launch URL (`https://www.roblox.com/games/start?...`),
 /// because Discord IPC strictly rejects non-`http(s)` schemes such as raw `roblox://` in `buttons[].url`.
-const RPC_JOIN_BASE_URL: &str = match option_env!("MUTTSTRAP_RPC_JOIN_BASE") {
+const RPC_JOIN_BASE_URL: &str = match option_env!("Shacostrap_RPC_JOIN_BASE") {
     Some(url) if !url.is_empty() => url,
     _ => "https://www.roblox.com/games/start",
 };
@@ -310,7 +310,7 @@ struct RpcConn {
 impl RpcConn {
     fn next_nonce(&mut self) -> String {
         self.nonce += 1;
-        format!("muttstrap-{}", self.nonce)
+        format!("Shacostrap-{}", self.nonce)
     }
 
     fn reset(&mut self) {

@@ -11,8 +11,8 @@ use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 pub const FLAG: &str = "--background-update";
-const MUTEX: &str = "Muttstrap-BackgroundUpdater";
-const EVENT: &str = "Muttstrap-BackgroundUpdater-Event";
+const MUTEX: &str = "Shacostrap-BackgroundUpdater";
+const EVENT: &str = "Shacostrap-BackgroundUpdater-Event";
 /// Bloxstrap's floor: a second build must fit next to the one that keeps running.
 const MIN_FREE_BYTES: u64 = 5_000_000_000;
 /// A foreground install waits this long for a running background install to finish first.

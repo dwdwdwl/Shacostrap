@@ -90,7 +90,7 @@ pub fn same_exe_path(a: &std::path::Path, b: &std::path::Path) -> bool {
 
 /// Closes any OTHER running process whose executable matches `target_exe` (never `current_pid` or
 /// self), waiting up to 2 seconds per matching process for lock release. Returns count closed.
-pub fn close_other_muttstrap(current_pid: u32, target_exe: &std::path::Path) -> usize {
+pub fn close_other_Shacostrap(current_pid: u32, target_exe: &std::path::Path) -> usize {
     use windows_sys::Win32::Foundation::WAIT_OBJECT_0;
     use windows_sys::Win32::System::Threading::{
         OpenProcess, TerminateProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
@@ -100,7 +100,7 @@ pub fn close_other_muttstrap(current_pid: u32, target_exe: &std::path::Path) -> 
         .file_name()
         .and_then(|n| n.to_str())
         .filter(|s| !s.is_empty())
-        .unwrap_or("Muttstrap.exe");
+        .unwrap_or("Shacostrap.exe");
     let self_pid = std::process::id();
     let mut closed = 0usize;
     for pid in pids_named(&[exe_name]) {
@@ -444,7 +444,7 @@ mod tests {
     #[test]
     fn reads_free_disk_space() {
         assert!(free_disk_space(&std::env::temp_dir()).is_some_and(|b| b > 0));
-        assert_eq!(free_disk_space(std::path::Path::new(r"Q:\muttstrap\does\not\exist")), None);
+        assert_eq!(free_disk_space(std::path::Path::new(r"Q:\Shacostrap\does\not\exist")), None);
     }
 
     #[test]
@@ -457,7 +457,7 @@ mod tests {
 
     #[test]
     fn named_lock_owned_only_by_its_creator() {
-        let (m, e) = (format!("Local\\muttstrap-test-m-{}", std::process::id()), format!("Local\\muttstrap-test-e-{}", std::process::id()));
+        let (m, e) = (format!("Local\\Shacostrap-test-m-{}", std::process::id()), format!("Local\\Shacostrap-test-e-{}", std::process::id()));
         let first = hold_named_lock(&m, &e).unwrap();
         assert!(first.owned);
         assert!(!hold_named_lock(&m, &e).unwrap().owned, "already exists");

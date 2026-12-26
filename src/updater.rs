@@ -5,7 +5,7 @@
 //! - Streams download to `.part` inside an inner block, `sync_all()`s and drops the handle before
 //!   verification/rename/spawn (prevents Win32 `ERROR_SHARING_VIOLATION` / error 32).
 //! - Verifies `total_read == Content-Length`, full-file SHA-256, and strict Ed25519 signature over
-//!   `muttstrap-update-v1:{tag_name}:{sha256_lower_hex}` before touching the installed executable.
+//!   `Shacostrap-update-v1:{tag_name}:{sha256_lower_hex}` before touching the installed executable.
 //! - On ANY mismatch or missing signature, immediately deletes `.part` and records failure streak.
 use crate::settings::Settings;
 use crate::{first_run, log, win, AppWindow, SettingsBridge, UpdateState};
@@ -26,12 +26,12 @@ use std::thread;
 use std::time::Duration;
 
 const LOG_CAT: &str = "Updater";
-const UPDATER_LOCK_MUTEX: &str = r"Local\Muttstrap_AutoUpdater";
-const UPDATER_LOCK_EVENT: &str = r"Local\Muttstrap_AutoUpdaterEvent";
+const UPDATER_LOCK_MUTEX: &str = r"Local\Shacostrap_AutoUpdater";
+const UPDATER_LOCK_EVENT: &str = r"Local\Shacostrap_AutoUpdaterEvent";
 const WAIT_OLD_PID_MS: u32 = 30_000;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 const READ_TIMEOUT: Duration = Duration::from_secs(60);
-const USER_AGENT: &str = concat!("Muttstrap/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("Shacostrap/", env!("CARGO_PKG_VERSION"));
 /// Release builds check quietly this long after startup (nothing downloads until "Update now").
 // check right after the window is up, so the pill never sits on an unchecked state
 const STARTUP_CHECK_DELAY: Duration = Duration::from_millis(300);
@@ -43,15 +43,15 @@ pub const FAST_RETRY_DELAYS: [Duration; 3] = [
     Duration::from_secs(5 * 60),
 ];
 
-/// GitHub releases endpoint checked for updates (overrideable at build time via `MUTTSTRAP_RELEASE_API_URL`).
-pub const DEFAULT_RELEASE_API_URL: &str = match option_env!("MUTTSTRAP_RELEASE_API_URL") {
+/// GitHub releases endpoint checked for updates (overrideable at build time via `Shacostrap_RELEASE_API_URL`).
+pub const DEFAULT_RELEASE_API_URL: &str = match option_env!("Shacostrap_RELEASE_API_URL") {
     Some(url) if !url.is_empty() => url,
-    _ => "https://api.github.com/repos/4anti/Muttstrap/releases/latest",
+    _ => "https://api.github.com/repos/4anti/Shacostrap/releases/latest",
 };
 
 /// Ed25519 verifying key for official release bundles (public half of the key CI signs with;
-/// the private half never leaves the release machine / the `MUTTSTRAP_SIGNING_KEY` Actions secret).
-/// Forks: override at build time via `MUTTSTRAP_ED25519_PUBKEY_HEX` (64 hex chars).
+/// the private half never leaves the release machine / the `Shacostrap_SIGNING_KEY` Actions secret).
+/// Forks: override at build time via `Shacostrap_ED25519_PUBKEY_HEX` (64 hex chars).
 pub const UPDATE_VERIFY_KEY: [u8; 32] = [
     221, 248, 185, 145, 9, 8, 140, 169, 170, 247, 4, 225, 240, 39, 218, 204,
     9, 206, 163, 106, 144, 47, 143, 81, 179, 50, 189, 95, 67, 121, 198, 174,
@@ -76,9 +76,9 @@ pub fn parse_hex_pubkey(hex: &str) -> Option<[u8; 32]> {
     VerifyingKey::from_bytes(&out).ok().filter(|vk| !vk.is_weak()).map(|_| out)
 }
 
-/// Active verifying key: uses `MUTTSTRAP_ED25519_PUBKEY_HEX` if provided at compile time, else `UPDATE_VERIFY_KEY`.
+/// Active verifying key: uses `Shacostrap_ED25519_PUBKEY_HEX` if provided at compile time, else `UPDATE_VERIFY_KEY`.
 pub fn active_verify_key() -> [u8; 32] {
-    option_env!("MUTTSTRAP_ED25519_PUBKEY_HEX")
+    option_env!("Shacostrap_ED25519_PUBKEY_HEX")
         .and_then(parse_hex_pubkey)
         .unwrap_or(UPDATE_VERIFY_KEY)
 }
@@ -165,7 +165,7 @@ pub fn release_from_tag(repo: &str, tag: &str) -> ReleasePayload {
     ReleasePayload {
         tag_name: tag.to_owned(),
         body: format!("Release notes: {repo}/releases/tag/{tag}"),
-        assets: vec![asset("Muttstrap.exe"), asset("Muttstrap.exe.sha256"), asset("Muttstrap.exe.sig")],
+        assets: vec![asset("Shacostrap.exe"), asset("Shacostrap.exe.sha256"), asset("Shacostrap.exe.sig")],
     }
 }
 
@@ -186,7 +186,7 @@ fn fetch_release_via_web(agent: &ureq::Agent, api_url: &str) -> Result<ReleasePa
 
 /// Canonical UTF-8 message signed by the release pipeline and verified with Ed25519 `verify_strict`.
 pub fn canonical_sign_message(tag_name: &str, sha256_lower_hex: &str) -> String {
-    format!("muttstrap-update-v1:{tag_name}:{sha256_lower_hex}")
+    format!("Shacostrap-update-v1:{tag_name}:{sha256_lower_hex}")
 }
 
 /// Compares two semver tags (optional leading `v`) and returns true when `remote` is newer than `current`.
@@ -205,7 +205,7 @@ pub fn is_newer_version(current: &str, remote: &str) -> bool {
     }
 }
 
-/// Extracts `Muttstrap.exe` (never `MuttstrapSetup.exe`) plus its matching `.sha256` and `.sig`
+/// Extracts `Shacostrap.exe` (never `ShacostrapSetup.exe`) plus its matching `.sha256` and `.sig`
 /// assets from a GitHub release payload. Refuses immediately if either sidecar or HTTPS is missing.
 pub fn select_release_assets(release: &ReleasePayload) -> Result<ReleaseBundleUrls, String> {
     let tag = release.tag_name.trim();
@@ -216,14 +216,14 @@ pub fn select_release_assets(release: &ReleasePayload) -> Result<ReleaseBundleUr
     let exe = release
         .assets
         .iter()
-        .find(|a| a.name.eq_ignore_ascii_case("Muttstrap.exe"))
+        .find(|a| a.name.eq_ignore_ascii_case("Shacostrap.exe"))
         .or_else(|| {
             release
                 .assets
                 .iter()
                 .find(|a| is_exe(&a.name) && !a.name.to_ascii_lowercase().contains("setup"))
         })
-        .ok_or_else(|| "Release missing Muttstrap.exe asset.".to_owned())?;
+        .ok_or_else(|| "Release missing Shacostrap.exe asset.".to_owned())?;
 
     let expected_sha = format!("{}.sha256", exe.name);
     let expected_sig = format!("{}.sig", exe.name);
@@ -312,7 +312,7 @@ pub fn sha256_file_hex(path: &Path) -> io::Result<String> {
 }
 
 /// Verifies a downloaded `.part` file against `.exe.sha256` and an Ed25519 `.exe.sig` over
-/// `muttstrap-update-v1:{tag_name}:{sha256_lower_hex}` using `verify_strict`.
+/// `Shacostrap-update-v1:{tag_name}:{sha256_lower_hex}` using `verify_strict`.
 ///
 /// On ANY missing asset, hash mismatch, or signature failure, immediately deletes `part_path`.
 pub fn verify_release_bundle(
@@ -404,7 +404,7 @@ pub fn short_error_detail(err: &str) -> String {
     if lower.contains("missing .exe.sig") {
         return "Missing .exe.sig release asset".into();
     }
-    if lower.contains("missing muttstrap.exe") {
+    if lower.contains("missing Shacostrap.exe") {
         return "Missing .exe release asset".into();
     }
     if lower.contains("non-https") {
@@ -447,7 +447,7 @@ pub fn is_transient_check_error(err: &str) -> bool {
     let lower = err.to_ascii_lowercase();
     !(lower.contains("missing .exe.sha256")
         || lower.contains("missing .exe.sig")
-        || lower.contains("missing muttstrap.exe")
+        || lower.contains("missing Shacostrap.exe")
         || lower.contains("non-https")
         || lower.contains("missing tag_name"))
 }
@@ -474,7 +474,7 @@ pub fn check_release(
     if is_placeholder_verify_key(pubkey) {
         log::line(
             LOG_CAT,
-            "Updater skipped: release Ed25519 signing key not configured (set MUTTSTRAP_ED25519_PUBKEY_HEX).",
+            "Updater skipped: release Ed25519 signing key not configured (set Shacostrap_ED25519_PUBKEY_HEX).",
         );
         return Ok(CheckOutcome::UnconfiguredKey);
     }
@@ -530,7 +530,7 @@ pub fn check_release(
     }))
 }
 
-/// Downloads `update`, verifies SHA-256 + Ed25519, stages it in `%TEMP%\Muttstrap-update`, then spawns
+/// Downloads `update`, verifies SHA-256 + Ed25519, stages it in `%TEMP%\Shacostrap-update`, then spawns
 /// the staged copy with `--update <pid>`. The caller must exit promptly: the staged copy waits for this
 /// process to end, swaps the installed exe and relaunches it.
 pub fn stage_release(store: &Settings, update: &AvailableUpdate, pubkey: &[u8; 32]) -> Result<UpdateOutcome, String> {
@@ -571,13 +571,13 @@ pub fn stage_release(store: &Settings, update: &AvailableUpdate, pubkey: &[u8; 3
         }
     };
 
-    let stage_dir = std::env::temp_dir().join("Muttstrap-update");
+    let stage_dir = std::env::temp_dir().join("Shacostrap-update");
     if let Err(e) = fs::create_dir_all(&stage_dir) {
         record_check_failure(store);
         return Err(format!("Could not create update staging folder: {e}"));
     }
-    let part = stage_dir.join("Muttstrap.exe.part");
-    let staged_exe = stage_dir.join("Muttstrap.exe");
+    let part = stage_dir.join("Shacostrap.exe.part");
+    let staged_exe = stage_dir.join("Shacostrap.exe");
 
     // Stream `.exe` inside an inner scope so the File handle is `sync_all()`'d and dropped
     // before hashing, renaming, or spawning (prevents Win32 ERROR_SHARING_VIOLATION).
@@ -686,7 +686,7 @@ pub fn wire(app: &AppWindow, store: &Arc<Settings>) {
         app.global::<UpdateState>().on_install(move || start_install(&weak, &store, &pending));
     }
     // snapshots and tests never phone home; every real run checks shortly after start, then every 30 min
-    if !cfg!(test) && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+    if !cfg!(test) && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
         let (weak, store_c, pending_c, retry_c) = (app.as_weak(), store.clone(), pending.clone(), retry.clone());
         slint::Timer::single_shot(STARTUP_CHECK_DELAY, move || {
             start_check(&weak, &store_c, &pending_c, &retry_c, false);
@@ -737,8 +737,8 @@ fn start_check(
             Ok(CheckOutcome::Available(u)) => {
                 if !manual {
                     crate::tray::notify(
-                        "Muttstrap update available",
-                        &format!("Version {} is ready. Open Muttstrap and click the update button.", u.tag),
+                        "Shacostrap update available",
+                        &format!("Version {} is ready. Open Shacostrap and click the update button.", u.tag),
                     );
                 }
                 let shown = (
@@ -809,7 +809,7 @@ fn start_check(
                 return;
             }
             if let Some(err_msg) = err_raw {
-                if !cfg!(test) && std::env::var_os("MUTTSTRAP_DEV_SNAPSHOT").is_none() {
+                if !cfg!(test) && std::env::var_os("Shacostrap_DEV_SNAPSHOT").is_none() {
                     let attempt = retry.attempt.load(Ordering::SeqCst);
                     if let Some(delay) = next_retry_delay(attempt, &err_msg) {
                         let next_num = attempt + 1;
@@ -887,14 +887,14 @@ pub fn parse_update_pid(args: &[String]) -> Option<u32> {
 pub fn handle_update_arg(args: &[String]) -> Option<i32> {
     let old_pid = parse_update_pid(args)?;
     let Some(install_exe) = first_run::installed_exe_path() else {
-        win::show_error("Muttstrap Update", "LOCALAPPDATA is not set; cannot apply update.");
+        win::show_error("Shacostrap Update", "LOCALAPPDATA is not set; cannot apply update.");
         return Some(1);
     };
     match apply_staged_update(old_pid, &install_exe) {
         Ok(()) => Some(0),
         Err(e) => {
             log::line(LOG_CAT, &format!("Applying staged update failed: {e}"));
-            win::show_error("Muttstrap Update", &format!("Update failed: {e}"));
+            win::show_error("Shacostrap Update", &format!("Update failed: {e}"));
             Some(1)
         }
     }
@@ -980,7 +980,7 @@ mod tests {
 
     fn temp_dir(name: &str) -> PathBuf {
         let p = std::env::temp_dir().join(format!(
-            "muttstrap-updater-{name}-{}-{:?}",
+            "Shacostrap-updater-{name}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -992,18 +992,18 @@ mod tests {
     #[test]
     fn github_com_fallback_builds_a_signed_bundle_from_the_latest_redirect() {
         let repo = web_repo_url(DEFAULT_RELEASE_API_URL).expect("api url maps to github.com");
-        assert_eq!(repo, "https://github.com/4anti/Muttstrap");
+        assert_eq!(repo, "https://github.com/4anti/Shacostrap");
         assert_eq!(web_repo_url("https://example.com/x"), None);
         assert_eq!(
-            tag_from_release_url("https://github.com/4anti/Muttstrap/releases/tag/v2.0.0").as_deref(),
+            tag_from_release_url("https://github.com/4anti/Shacostrap/releases/tag/v2.0.0").as_deref(),
             Some("v2.0.0")
         );
         // No release yet: /releases/latest lands on /releases, not on a tag.
-        assert_eq!(tag_from_release_url("https://github.com/4anti/Muttstrap/releases"), None);
+        assert_eq!(tag_from_release_url("https://github.com/4anti/Shacostrap/releases"), None);
         let bundle = select_release_assets(&release_from_tag(&repo, "v2.0.0")).expect("all three assets");
         assert_eq!(bundle.tag_name, "v2.0.0");
-        assert_eq!(bundle.exe_url, "https://github.com/4anti/Muttstrap/releases/download/v2.0.0/Muttstrap.exe");
-        assert!(bundle.sig_url.ends_with("/v2.0.0/Muttstrap.exe.sig"));
+        assert_eq!(bundle.exe_url, "https://github.com/4anti/Shacostrap/releases/download/v2.0.0/Shacostrap.exe");
+        assert!(bundle.sig_url.ends_with("/v2.0.0/Shacostrap.exe.sig"));
     }
 
     #[test]
@@ -1018,9 +1018,9 @@ mod tests {
         let signing_key = SigningKey::from_bytes(&RFC8032_SEED);
         let pubkey = signing_key.verifying_key().to_bytes();
 
-        let payload = b"MZ-muttstrap-fake-signed-release-binary-v1.2.3";
+        let payload = b"MZ-Shacostrap-fake-signed-release-binary-v1.2.3";
         let tag = "v1.2.3";
-        let part = dir.join("Muttstrap.exe.part");
+        let part = dir.join("Shacostrap.exe.part");
         fs::write(&part, payload).unwrap();
 
         let expected_sha = sha256_file_hex(&part).unwrap();
@@ -1028,7 +1028,7 @@ mod tests {
         let sig = signing_key.sign(msg.as_bytes());
         let sig_b64 = base64::engine::general_purpose::STANDARD.encode(sig.to_bytes());
         let sig_hex: String = sig.to_bytes().iter().map(|b| format!("{b:02x}")).collect();
-        let sha_file_text = format!("{expected_sha}  Muttstrap.exe\n");
+        let sha_file_text = format!("{expected_sha}  Shacostrap.exe\n");
 
         // 1. Valid Base64 signature + matching SHA-256 passes
         let verified = verify_release_bundle(&part, tag, Some(&sha_file_text), Some(&sig_b64), &pubkey).unwrap();
@@ -1080,13 +1080,13 @@ mod tests {
     #[test]
     fn ci_signed_fixture_verifies_against_embedded_release_key() {
         let dir = temp_dir("interop");
-        let exe = dir.join("Muttstrap.exe.part");
-        fs::write(&exe, b"muttstrap release-key interop fixture\n").unwrap();
-        let sha = "0edb7bd05904d9681fc07b71db03c463900a48826f96b0707076df8192bf38ec  Muttstrap.exe";
+        let exe = dir.join("Shacostrap.exe.part");
+        fs::write(&exe, b"Shacostrap release-key interop fixture\n").unwrap();
+        let sha = "0edb7bd05904d9681fc07b71db03c463900a48826f96b0707076df8192bf38ec  Shacostrap.exe";
         let sig = "35713a3d75244fffcdf6ac912048c4ac62faa812eb8ec3bb3083af231aecf968\
                    bab6d746d195a258f37b6e4c1f52ff6e7698feaa8ca110858599d99da157080a";
         assert!(verify_release_bundle(&exe, "v9.9.9", Some(sha), Some(sig), &UPDATE_VERIFY_KEY).is_ok());
-        fs::write(&exe, b"muttstrap release-key interop fixture\n").unwrap();
+        fs::write(&exe, b"Shacostrap release-key interop fixture\n").unwrap();
         // a different tag must not verify (signature binds the version)
         assert!(verify_release_bundle(&exe, "v9.9.8", Some(sha), Some(sig), &UPDATE_VERIFY_KEY).is_err());
         let _ = fs::remove_dir_all(&dir);
@@ -1110,27 +1110,27 @@ mod tests {
             tag_name: "v1.0.0".into(),
             body: String::new(),
             assets: vec![
-                asset("MuttstrapSetup.exe", "https://example.com/MuttstrapSetup.exe"),
-                asset("MuttstrapSetup.exe.sha256", "https://example.com/MuttstrapSetup.exe.sha256"),
-                asset("MuttstrapSetup.exe.sig", "https://example.com/MuttstrapSetup.exe.sig"),
-                asset("Muttstrap.exe", "https://example.com/Muttstrap.exe"),
-                asset("Muttstrap.exe.sha256", "https://example.com/Muttstrap.exe.sha256"),
-                asset("Muttstrap.exe.sig", "https://example.com/Muttstrap.exe.sig"),
+                asset("ShacostrapSetup.exe", "https://example.com/ShacostrapSetup.exe"),
+                asset("ShacostrapSetup.exe.sha256", "https://example.com/ShacostrapSetup.exe.sha256"),
+                asset("ShacostrapSetup.exe.sig", "https://example.com/ShacostrapSetup.exe.sig"),
+                asset("Shacostrap.exe", "https://example.com/Shacostrap.exe"),
+                asset("Shacostrap.exe.sha256", "https://example.com/Shacostrap.exe.sha256"),
+                asset("Shacostrap.exe.sig", "https://example.com/Shacostrap.exe.sig"),
             ],
         };
         let picked = select_release_assets(&good_with_setup).unwrap();
         assert_eq!(picked.tag_name, "v1.0.0");
-        assert_eq!(picked.exe_url, "https://example.com/Muttstrap.exe");
-        assert_eq!(picked.sha256_url, "https://example.com/Muttstrap.exe.sha256");
-        assert_eq!(picked.sig_url, "https://example.com/Muttstrap.exe.sig");
+        assert_eq!(picked.exe_url, "https://example.com/Shacostrap.exe");
+        assert_eq!(picked.sha256_url, "https://example.com/Shacostrap.exe.sha256");
+        assert_eq!(picked.sig_url, "https://example.com/Shacostrap.exe.sig");
 
         let no_sig = ReleasePayload {
             tag_name: "v1.0.0".into(),
             body: String::new(),
             assets: vec![
-                asset("MuttstrapSetup.exe.sig", "https://example.com/MuttstrapSetup.exe.sig"),
-                asset("Muttstrap.exe", "https://example.com/Muttstrap.exe"),
-                asset("Muttstrap.exe.sha256", "https://example.com/Muttstrap.exe.sha256"),
+                asset("ShacostrapSetup.exe.sig", "https://example.com/ShacostrapSetup.exe.sig"),
+                asset("Shacostrap.exe", "https://example.com/Shacostrap.exe"),
+                asset("Shacostrap.exe.sha256", "https://example.com/Shacostrap.exe.sha256"),
             ],
         };
         assert!(select_release_assets(&no_sig).unwrap_err().contains(".sig"));
@@ -1139,8 +1139,8 @@ mod tests {
             tag_name: "v1.0.0".into(),
             body: String::new(),
             assets: vec![
-                asset("Muttstrap.exe", "https://example.com/Muttstrap.exe"),
-                asset("Muttstrap.exe.sig", "https://example.com/Muttstrap.exe.sig"),
+                asset("Shacostrap.exe", "https://example.com/Shacostrap.exe"),
+                asset("Shacostrap.exe.sig", "https://example.com/Shacostrap.exe.sig"),
             ],
         };
         assert!(select_release_assets(&no_sha).unwrap_err().contains(".sha256"));
@@ -1149,9 +1149,9 @@ mod tests {
             tag_name: "v1.0.0".into(),
             body: String::new(),
             assets: vec![
-                asset("Muttstrap.exe", "http://example.com/Muttstrap.exe"),
-                asset("Muttstrap.exe.sha256", "https://example.com/Muttstrap.exe.sha256"),
-                asset("Muttstrap.exe.sig", "https://example.com/Muttstrap.exe.sig"),
+                asset("Shacostrap.exe", "http://example.com/Shacostrap.exe"),
+                asset("Shacostrap.exe.sha256", "https://example.com/Shacostrap.exe.sha256"),
+                asset("Shacostrap.exe.sig", "https://example.com/Shacostrap.exe.sig"),
             ],
         };
         assert!(select_release_assets(&http_only).unwrap_err().contains("HTTPS"));
@@ -1161,7 +1161,7 @@ mod tests {
     fn apply_staged_update_replaces_install_target_and_cleans_tmp() {
         let dir = temp_dir("apply");
         let staged = dir.join("staged.exe");
-        let install_exe = dir.join("install").join("Muttstrap.exe");
+        let install_exe = dir.join("install").join("Shacostrap.exe");
         fs::create_dir_all(install_exe.parent().unwrap()).unwrap();
         fs::write(&install_exe, b"old-version").unwrap();
         fs::write(&staged, b"new-verified-version").unwrap();

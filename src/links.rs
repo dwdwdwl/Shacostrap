@@ -7,19 +7,19 @@ use crate::{roblox, win, AppWindow};
 use std::path::PathBuf;
 
 /// Where each title-bar / About button goes.
-/// Forks: override with `MUTTSTRAP_LINK_GITHUB` / `MUTTSTRAP_LINK_DISCORD` at compile time.
+/// Forks: override with `Shacostrap_LINK_GITHUB` / `Shacostrap_LINK_DISCORD` at compile time.
 pub const EXTERNAL_LINKS: &[(&str, &str)] = &[
-    ("github", match option_env!("MUTTSTRAP_LINK_GITHUB") { Some(v) => v, None => "https://github.com/4anti/Muttstrap" }),
-    ("discord", match option_env!("MUTTSTRAP_LINK_DISCORD") { Some(v) => v, None => "https://discord.gg/CvYeehRCRE" }),
+    ("github", match option_env!("Shacostrap_LINK_GITHUB") { Some(v) => v, None => "https://github.com/4anti/Shacostrap" }),
+    ("discord", match option_env!("Shacostrap_LINK_DISCORD") { Some(v) => v, None => "https://discord.gg/CvYeehRCRE" }),
 ];
 
 /// Footer error when Join Game gets something that is not a place id or roblox.com link.
 pub const JOIN_INVALID: &str = "Please select or search for a game before playing.";
 
-/// The two URL schemes Muttstrap registers as handler for.
+/// The two URL schemes Shacostrap registers as handler for.
 pub const SCHEMES: [&str; 2] = ["roblox", "roblox-player"];
 /// Shown by Windows as the protocol's name.
-const HANDLER_DESCRIPTION: &str = "URL:Muttstrap Roblox Protocol Handler";
+const HANDLER_DESCRIPTION: &str = "URL:Shacostrap Roblox Protocol Handler";
 
 /// Startup flags that mean "launch Roblox now, no window".
 const LAUNCH_FLAGS: [&str; 6] = [
@@ -313,7 +313,7 @@ pub fn has_external_url(id: &str) -> bool {
 }
 
 /// Idempotent protocol-scheme self-heal (matching FFM's `repair_scheme`):
-/// If `HKCU\Software\Classes\<scheme>\shell\open\command` exists (owned by stock Roblox, Muttstrap,
+/// If `HKCU\Software\Classes\<scheme>\shell\open\command` exists (owned by stock Roblox, Shacostrap,
 /// or a third-party bootstrapper) but the base key lacks `"URL Protocol"`, browsers silently ignore
 /// Play clicks. Repairs ONLY the base marker values without overwriting `shell\open\command`.
 pub fn repair_schemes() -> bool {
@@ -357,7 +357,7 @@ pub fn decide_scheme_action(
     own_exe: Option<PathBuf>,
     player: Option<PathBuf>,
 ) -> SchemeAction {
-    let owned_by_us = crate::first_run::command_belongs_to_muttstrap(current_cmd);
+    let owned_by_us = crate::first_run::command_belongs_to_Shacostrap(current_cmd);
     let has_external = current_cmd.is_some_and(|c| !c.trim().is_empty()) && !owned_by_us;
 
     if intercept {
@@ -370,7 +370,7 @@ pub fn decide_scheme_action(
         };
     }
 
-    // Interception OFF: never overwrite or delete a non-Muttstrap handler (e.g. FFM or Bloxstrap).
+    // Interception OFF: never overwrite or delete a non-Shacostrap handler (e.g. FFM or Bloxstrap).
     if has_external {
         return SchemeAction::PreserveExternal;
     }
@@ -382,7 +382,7 @@ pub fn decide_scheme_action(
 }
 
 /// The exe the `roblox` / `roblox-player` schemes should open:
-/// Muttstrap itself when interception is on, else Roblox directly, else none (keys are removed).
+/// Shacostrap itself when interception is on, else Roblox directly, else none (keys are removed).
 #[cfg(test)]
 fn handler_target(intercept: bool, own_exe: impl FnOnce() -> Option<PathBuf>, player: impl FnOnce() -> Option<PathBuf>) -> Option<PathBuf> {
     if intercept {
@@ -404,7 +404,7 @@ pub fn handler_values(scheme: &str, target: &str) -> [(String, &'static str, Str
 }
 
 /// Set this env var to let a debug build register the protocol handler for real.
-const DEV_REGISTER_ENV: &str = "MUTTSTRAP_DEV_REGISTER";
+const DEV_REGISTER_ENV: &str = "Shacostrap_DEV_REGISTER";
 
 /// Suppresses protocol claiming only when FFM is actively running and not overridden by explicit user takeover.
 pub fn should_suppress_for_ffm(force_takeover: bool, ffm_cfg_claims: bool, ffm_running: bool) -> bool {
@@ -417,7 +417,7 @@ pub fn register_handler(store: &Settings) {
     register_handler_impl(store, false);
 }
 
-/// Points `roblox://` and `roblox-player:` at Muttstrap on explicit user toggle ("Muttstrap opens Roblox links"),
+/// Points `roblox://` and `roblox-player:` at Shacostrap on explicit user toggle ("Shacostrap opens Roblox links"),
 /// claiming the schemes back even if an external FFM process/entry previously held them.
 pub fn register_handler_takeover(store: &Settings) {
     register_handler_impl(store, true);
@@ -492,7 +492,7 @@ pub fn wire(app: &AppWindow) {
             None => {
                 crate::log::line(
                     "Links",
-                    &format!("Link '{other}' is not configured yet — set MUTTSTRAP_LINK_* or src/links.rs before release."),
+                    &format!("Link '{other}' is not configured yet — set Shacostrap_LINK_* or src/links.rs before release."),
                 );
                 if let Some(a) = weak.upgrade() {
                     a.set_status("Link not configured yet — coming soon".into());
@@ -511,20 +511,20 @@ mod tests {
     fn links_disable_preserves_third_party_or_ffm_handler() {
         let ffm_cmd = Some(r#""C:\Program Files\Roblox FFlag Manager\FFM.exe" "%1""#);
         assert_eq!(
-            decide_scheme_action(false, ffm_cmd, true, Some(PathBuf::from("Muttstrap.exe")), None),
+            decide_scheme_action(false, ffm_cmd, true, Some(PathBuf::from("Shacostrap.exe")), None),
             SchemeAction::PreserveExternal
         );
         assert_eq!(
-            decide_scheme_action(true, ffm_cmd, true, Some(PathBuf::from("Muttstrap.exe")), None),
+            decide_scheme_action(true, ffm_cmd, true, Some(PathBuf::from("Shacostrap.exe")), None),
             SchemeAction::SuppressConflict
         );
-        let own_cmd = Some(r#""C:\Users\x\AppData\Local\Muttstrap\Muttstrap.exe" "%1""#);
+        let own_cmd = Some(r#""C:\Users\x\AppData\Local\Shacostrap\Shacostrap.exe" "%1""#);
         assert_eq!(
-            decide_scheme_action(false, own_cmd, false, Some(PathBuf::from("Muttstrap.exe")), None),
+            decide_scheme_action(false, own_cmd, false, Some(PathBuf::from("Shacostrap.exe")), None),
             SchemeAction::DeleteOwned
         );
 
-        // Closed FFM never blocks Muttstrap from claiming protocol links; explicit user takeover always wins.
+        // Closed FFM never blocks Shacostrap from claiming protocol links; explicit user takeover always wins.
         assert!(!should_suppress_for_ffm(false, true, false));
         assert!(should_suppress_for_ffm(false, true, true));
         assert!(!should_suppress_for_ffm(true, true, true));
@@ -642,11 +642,11 @@ mod tests {
 
     #[test]
     fn handler_registry_values() {
-        let v = handler_values("roblox-player", r"C:\Apps\Muttstrap.exe");
-        assert_eq!(v[0], (r"Software\Classes\roblox-player".into(), "", "URL:Muttstrap Roblox Protocol Handler".into()));
+        let v = handler_values("roblox-player", r"C:\Apps\Shacostrap.exe");
+        assert_eq!(v[0], (r"Software\Classes\roblox-player".into(), "", "URL:Shacostrap Roblox Protocol Handler".into()));
         assert_eq!(v[1], (r"Software\Classes\roblox-player".into(), "URL Protocol", String::new()));
-        assert_eq!(v[2], (r"Software\Classes\roblox-player\shell\open\command".into(), "", r#""C:\Apps\Muttstrap.exe" "%1""#.into()));
-        assert_eq!(v[3], (r"Software\Classes\roblox-player\DefaultIcon".into(), "", r"C:\Apps\Muttstrap.exe,0".into()));
+        assert_eq!(v[2], (r"Software\Classes\roblox-player\shell\open\command".into(), "", r#""C:\Apps\Shacostrap.exe" "%1""#.into()));
+        assert_eq!(v[3], (r"Software\Classes\roblox-player\DefaultIcon".into(), "", r"C:\Apps\Shacostrap.exe,0".into()));
     }
 
     #[test]

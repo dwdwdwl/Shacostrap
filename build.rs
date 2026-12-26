@@ -5,7 +5,7 @@ use std::process::Command;
 
 fn main() {
     slint_build::compile("ui/app.slint").unwrap();
-    println!("cargo:rerun-if-changed=assets/muttstrap.ico");
+    println!("cargo:rerun-if-changed=assets/Shacostrap.ico");
     println!("cargo:rerun-if-changed=build.rs");
 
     if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
@@ -50,14 +50,14 @@ fn parse_ver(v: &str) -> (u16, u16, u16, u16) {
 fn embed_windows_resources() {
     let Ok(manifest_dir) = env::var("CARGO_MANIFEST_DIR") else { return };
     let Ok(out_dir) = env::var("OUT_DIR") else { return };
-    let ico_path = PathBuf::from(&manifest_dir).join("assets").join("muttstrap.ico");
+    let ico_path = PathBuf::from(&manifest_dir).join("assets").join("Shacostrap.ico");
     let Some(rc_exe) = find_rc_exe() else {
         println!("cargo:warning=rc.exe not found; building without embedded Windows icon/version/manifest metadata");
         return;
     };
 
     let out = PathBuf::from(out_dir);
-    let manifest_path = out.join("muttstrap.manifest");
+    let manifest_path = out.join("Shacostrap.manifest");
     let manifest_xml = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <dependency>
@@ -108,12 +108,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Muttstrap"
-      VALUE "FileDescription", "Muttstrap - Roblox Bootstrapper & FastFlag Manager"
+      VALUE "CompanyName", "Shacostrap"
+      VALUE "FileDescription", "Shacostrap - Roblox Bootstrapper & FastFlag Manager"
       VALUE "FileVersion", "{pkg_ver}"
-      VALUE "InternalName", "Muttstrap"
-      VALUE "OriginalFilename", "Muttstrap.exe"
-      VALUE "ProductName", "Muttstrap"
+      VALUE "InternalName", "Shacostrap"
+      VALUE "OriginalFilename", "Shacostrap.exe"
+      VALUE "ProductName", "Shacostrap"
       VALUE "ProductVersion", "{pkg_ver}"
     END
   END
@@ -125,8 +125,8 @@ END
 "#
     );
 
-    let rc_file = out.join("muttstrap.rc");
-    let res_file = out.join("muttstrap.res");
+    let rc_file = out.join("Shacostrap.rc");
+    let res_file = out.join("Shacostrap.res");
     if fs::write(&rc_file, rc_content).is_err() {
         return;
     }
@@ -138,6 +138,6 @@ END
         .status();
 
     if status.is_ok_and(|s| s.success()) && res_file.is_file() {
-        println!("cargo:rustc-link-arg-bin=muttstrap={}", res_file.display());
+        println!("cargo:rustc-link-arg-bin=Shacostrap={}", res_file.display());
     }
 }

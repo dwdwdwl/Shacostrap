@@ -1,4 +1,4 @@
-//! Roblox Studio Rich Presence bridge (`127.0.0.1:28929` + `%LOCALAPPDATA%\Roblox\Plugins\MuttstrapStudioPresence.luau`).
+//! Roblox Studio Rich Presence bridge (`127.0.0.1:28929` + `%LOCALAPPDATA%\Roblox\Plugins\ShacostrapStudioPresence.luau`).
 use crate::discord_rpc::{self, PresencePayload};
 use crate::integrations::Integrations;
 use crate::log;
@@ -15,14 +15,14 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const STUDIO_BIND_ADDR: &str = "127.0.0.1:28929";
-pub const PLUGIN_FILENAME: &str = "MuttstrapStudioPresence.luau";
+pub const PLUGIN_FILENAME: &str = "ShacostrapStudioPresence.luau";
 pub const MAX_BODY_BYTES: usize = 8 * 1024;
 const MAX_HEADER_BYTES: usize = 4 * 1024;
 pub const READ_TIMEOUT: Duration = Duration::from_secs(2);
 const IDLE_CLEAR_AFTER: Duration = Duration::from_secs(25);
 const LOG_CAT: &str = "StudioRPC";
 
-const PLUGIN_LUAU: &str = r#"-- Muttstrap Studio Rich Presence Bridge Plugin
+const PLUGIN_LUAU: &str = r#"-- Shacostrap Studio Rich Presence Bridge Plugin
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local StudioService = game:GetService("StudioService")
@@ -111,7 +111,7 @@ pub fn is_plugin_installed() -> bool {
     plugins_dir().is_some_and(|d| is_plugin_installed_in(&d))
 }
 
-/// Writes `MuttstrapStudioPresence.luau` into `dir` if missing or outdated.
+/// Writes `ShacostrapStudioPresence.luau` into `dir` if missing or outdated.
 pub fn install_plugin_in(dir: &Path) -> io::Result<PathBuf> {
     let path = dir.join(PLUGIN_FILENAME);
     let desired = PLUGIN_LUAU.as_bytes();
@@ -122,7 +122,7 @@ pub fn install_plugin_in(dir: &Path) -> io::Result<PathBuf> {
     Ok(path)
 }
 
-/// Removes `MuttstrapStudioPresence.luau` from `dir` if present.
+/// Removes `ShacostrapStudioPresence.luau` from `dir` if present.
 pub fn remove_plugin_in(dir: &Path) -> io::Result<()> {
     match fs::remove_file(dir.join(PLUGIN_FILENAME)) {
         Ok(()) => Ok(()),
@@ -131,7 +131,7 @@ pub fn remove_plugin_in(dir: &Path) -> io::Result<()> {
     }
 }
 
-/// Installs or removes `MuttstrapStudioPresence.luau` in `dir` according to `enabled`.
+/// Installs or removes `ShacostrapStudioPresence.luau` in `dir` according to `enabled`.
 pub fn sync_plugin_in(dir: &Path, enabled: bool) -> io::Result<bool> {
     if enabled {
         install_plugin_in(dir)?;
@@ -146,7 +146,7 @@ pub fn sync_plugin_in(dir: &Path, enabled: bool) -> io::Result<bool> {
 pub fn install_plugin_default() -> Result<PathBuf, String> {
     let dir = plugins_dir().ok_or_else(|| "LOCALAPPDATA is not set".to_owned())?;
     let p = install_plugin_in(&dir).map_err(|e| format!("Could not install Studio plugin: {e}"))?;
-    log::line(LOG_CAT, "Installed MuttstrapStudioPresence.luau");
+    log::line(LOG_CAT, "Installed ShacostrapStudioPresence.luau");
     Ok(p)
 }
 
@@ -392,7 +392,7 @@ fn state() -> &'static Mutex<Option<ListenerHandle>> {
     STATE.get_or_init(|| Mutex::new(None))
 }
 
-/// Syncs `MuttstrapStudioPresence.luau` on disk and starts/stops the `127.0.0.1:28929` HTTP bridge.
+/// Syncs `ShacostrapStudioPresence.luau` on disk and starts/stops the `127.0.0.1:28929` HTTP bridge.
 pub fn apply(cfg: &Integrations, store: &Settings) {
     if let Some(dir) = plugins_dir() {
         if let Err(e) = sync_plugin_in(&dir, cfg.enable_studio_discord_presence) {
@@ -581,7 +581,7 @@ mod tests {
 
     #[test]
     fn sync_plugin_writes_and_removes_luau_file() {
-        let dir = std::env::temp_dir().join(format!("muttstrap-studio-plug-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-studio-plug-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         assert!(sync_plugin_in(&dir, true).unwrap());
         let file = dir.join(PLUGIN_FILENAME);

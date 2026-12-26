@@ -1,4 +1,4 @@
-//! System Advisor — hardware-aware 4-layer recommendation engine (Roblox FastFlags, Muttstrap App
+//! System Advisor — hardware-aware 4-layer recommendation engine (Roblox FastFlags, Shacostrap App
 //! Settings, Windows Optimizer Tweaks, and GPU Profile) with atomic snapshots (`advisor-snapshot.json`)
 //! and one-click `Fix All` / `Undo Last Apply`.
 //!
@@ -376,7 +376,7 @@ fn push_rec(
     });
 }
 
-/// Evaluates hardware, goals, Muttstrap settings, current FastFlags, and Windows Optimizer states
+/// Evaluates hardware, goals, Shacostrap settings, current FastFlags, and Windows Optimizer states
 /// across all 4 layers (App Settings, FastFlags, Windows Optimizer, GPU Profile).
 pub fn evaluate(
     hw: &HardwareProfile,
@@ -398,7 +398,7 @@ pub fn evaluate(
     let mut recs = Vec::new();
 
     // =========================================================================
-    // LAYER 1: Muttstrap App Settings
+    // LAYER 1: Shacostrap App Settings
     // =========================================================================
 
     // 1. FPS Limit
@@ -434,7 +434,7 @@ pub fn evaluate(
             "Manage FastFlags",
             bool_label(cur_manage),
             "On",
-            "Allows Muttstrap to apply your FastFlag optimizations and Auto-execute presets on launch.",
+            "Allows Shacostrap to apply your FastFlag optimizations and Auto-execute presets on launch.",
             RecommendationImpact::High,
             false,
             cur_manage,
@@ -2721,7 +2721,7 @@ mod tests {
     }
 
     fn temp_dir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("muttstrap-advisor-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("Shacostrap-advisor-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn main() {
-    println!("cargo:rerun-if-changed=../assets/muttstrap.ico");
+    println!("cargo:rerun-if-changed=../assets/Shacostrap.ico");
     println!("cargo:rerun-if-changed=build.rs");
 
     if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
@@ -49,7 +49,7 @@ fn parse_ver(v: &str) -> (u16, u16, u16, u16) {
 fn embed_windows_resources() {
     let Ok(manifest_dir) = env::var("CARGO_MANIFEST_DIR") else { return };
     let Ok(out_dir) = env::var("OUT_DIR") else { return };
-    let ico_path = PathBuf::from(&manifest_dir).join("..").join("assets").join("muttstrap.ico");
+    let ico_path = PathBuf::from(&manifest_dir).join("..").join("assets").join("Shacostrap.ico");
     let Some(rc_exe) = find_rc_exe() else {
         println!("cargo:warning=rc.exe not found; building without embedded Windows icon/version metadata");
         return;
@@ -107,12 +107,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Muttstrap"
-      VALUE "FileDescription", "Muttstrap Web Installer"
+      VALUE "CompanyName", "Shacostrap"
+      VALUE "FileDescription", "Shacostrap Web Installer"
       VALUE "FileVersion", "{pkg_ver}"
-      VALUE "InternalName", "MuttstrapSetup"
-      VALUE "OriginalFilename", "MuttstrapSetup.exe"
-      VALUE "ProductName", "Muttstrap Setup"
+      VALUE "InternalName", "ShacostrapSetup"
+      VALUE "OriginalFilename", "ShacostrapSetup.exe"
+      VALUE "ProductName", "Shacostrap Setup"
       VALUE "ProductVersion", "{pkg_ver}"
     END
   END
@@ -137,6 +137,6 @@ END
         .status();
 
     if status.is_ok_and(|s| s.success()) && res_file.is_file() {
-        println!("cargo:rustc-link-arg-bin=MuttstrapSetup={}", res_file.display());
+        println!("cargo:rustc-link-arg-bin=ShacostrapSetup={}", res_file.display());
     }
 }

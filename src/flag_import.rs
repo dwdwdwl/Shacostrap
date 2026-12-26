@@ -7,7 +7,7 @@
 //! - Broken JSON (BOM, `//` & `/* */` comments, single quotes, unquoted keys/values, missing `:`,
 //!   missing commas, trailing commas) and loose `Name=Value` / `Name: Value` text
 //!
-//! Binds, unapply binds and cycle states are ignored: Muttstrap only sets flags when Roblox starts.
+//! Binds, unapply binds and cycle states are ignored: Shacostrap only sets flags when Roblox starts.
 use crate::fastflags::{self, CatalogLookup, PrefixChange};
 use base64::Engine;
 use serde_json::{Map, Value};
