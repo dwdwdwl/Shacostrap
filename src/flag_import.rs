@@ -1406,7 +1406,7 @@ pub fn analyze_and_repair(raw: &str) -> ImportReport {
             ));
             continue;
         }
-        if crate::presets::is_stripped_flag(&name) {
+            if crate::presets::is_stripped_flag(&name) && name != "DFIntDataSenderRate" && name != "DFIntS2PhysicsSenderRate" {
             report.quarantined.push((
                 name,
                 val.to_owned(),

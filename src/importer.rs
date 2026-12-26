@@ -38,13 +38,7 @@ const FPS_FLAGS: [&str; 6] = [
     "FFlagGameBasicSettingsFramerateCap5",
 ];
 
-const EXPLICIT_FORBIDDEN_FLAGS: [&str; 7] = [
-    "DFIntDataSenderRate",
-    "DataSenderRate",
-    "DFIntS2PhysicsSenderRate",
-    "S2PhysicsSenderRate",
-    "DFIntC2PhysicsSenderRate",
-    "C2PhysicsSenderRate",
+const EXPLICIT_FORBIDDEN_FLAGS: [&str; 1] = [
     "NetworkSendRate",
 ];
 
@@ -715,10 +709,6 @@ fn sanitize_profile_id(raw: &str, fallback_idx: usize) -> String {
 
 /// Returns true if `name` is one of the forbidden `*SenderRate*` or `FPS_FLAGS` flags.
 pub fn is_forbidden_imported_flag(name: &str) -> bool {
-    let lower = name.to_ascii_lowercase();
-    if lower.contains("senderrate") {
-        return true;
-    }
     if EXPLICIT_FORBIDDEN_FLAGS
         .iter()
         .any(|f| f.eq_ignore_ascii_case(name))

@@ -186,6 +186,9 @@ fn value_to_flag_string(v: &Value) -> Option<String> {
 }
 
 fn is_unsafe_sender_rate(name: &str) -> bool {
+    if name == "DFIntDataSenderRate" || name == "DFIntS2PhysicsSenderRate" {
+        return false;
+    }
     let lower = name.to_ascii_lowercase();
     lower.contains("senderrate") || lower.contains("sendrate")
 }

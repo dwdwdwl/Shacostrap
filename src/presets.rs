@@ -14,12 +14,7 @@ const LOG_CAT: &str = "Presets";
 const CATALOG_TSV: &str = include_str!("../assets/presets/preset_catalog.tsv");
 
 /// Network sender-rate and FPS flags stripped from every preset (case-insensitive).
-const STRIPPED_FLAGS: [&str; 14] = [
-    "DFIntDataSenderRate",
-    "DataSenderRate",
-    "DFIntS2PhysicsSenderRate",
-    "S2PhysicsSenderRate",
-    "DFIntC2PhysicsSenderRate",
+const STRIPPED_FLAGS: [&str; 9] = [
     "C2PhysicsSenderRate",
     "NetworkSendRate",
     "DFIntNetworkSendRate",
@@ -263,8 +258,7 @@ pub struct GameGroup {
 }
 
 pub fn is_stripped_flag(name: &str) -> bool {
-    let lower = name.to_ascii_lowercase();
-    STRIPPED_FLAGS.iter().any(|s| s.eq_ignore_ascii_case(name)) || lower.contains("senderrate") || lower.contains("sendrate")
+    STRIPPED_FLAGS.iter().any(|s| s.eq_ignore_ascii_case(name))
 }
 
 /// Validates and sanitizes a preset JSON object:

@@ -182,9 +182,7 @@ export component NavRail inherits Rectangle {
         padding-right: 12px;
         spacing: 0px;
 
-        SectionLabel { text: Tr.sec-play; top-gap: 0px; }
-        NavItem { glyph: "\u{E80F}"; label: Tr.nav-home; active: root.current == 0; clicked => { root.select(0); } }
-        NavItem { glyph: "\u{E719}"; label: Tr.nav-shop; active: root.current == 1; clicked => { root.select(1); } }
+        NavItem { glyph: "\u{E80F}"; label: "Welcome!"; active: root.current == 0; clicked => { root.select(0); } }
 
         SectionLabel { text: Tr.sec-core; }
         NavItem { glyph: "\u{E710}"; label: Tr.nav-integrations; active: root.current == 4; clicked => { root.select(4); } }
